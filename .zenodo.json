@@ -1,0 +1,84 @@
+{
+    "version": "v1",
+    "access_right": "open",
+    "publication_date": "2026-12-20",
+    "upload_type": "software",
+    "language": "eng",
+    "creators": [
+        {
+            "name": "Umezulike, Samson",
+            "orcid": "0009-0009-7723-1281",
+            "affiliation": "Fraunhofer SIT and National Research Center for Applied Cybersecurity ATHENE; HNFIZ Cybersecurity"
+        },
+        {
+            "name": "Bäumer, Fabian",
+            "orcid": "0009-0006-5569-6625",
+            "affiliation": "Ruhr University Bochum"
+        },
+        {
+            "name": "Strasda, Sebastian",
+            "orcid": "0009-0008-8517-4590",
+            "affiliation": "Fraunhofer SIT and National Research Center for Applied Cybersecurity ATHENE"
+        },
+        {
+            "name": "Schinzel, Sebastian",
+            "orcid": "0000-0002-7944-5488",
+            "affiliation": "Fraunhofer SIT and National Research Center for Applied Cybersecurity ATHENE; Münster University of Applied Sciences"
+        },
+        {
+            "name": "Brinkmann, Marcus",
+            "orcid": "0000-0001-5649-6357",
+            "affiliation": "Ruhr University Bochum"
+        },
+        {
+            "name": "Ising, Fabian",
+            "orcid": "0000-0001-9852-1231",
+            "affiliation": "Fraunhofer SIT and National Research Center for Applied Cybersecurity ATHENE; HNFIZ Cybersecurity"
+        }
+    ],
+    "title": "Artifacts: Harvesting Private Keys at Internet Scale: A Ten Billion Signature Study of Weak Nonces in Digital Signatures (v1)",
+    "description": "Artifacts for the paper \"Harvesting Private Keys at Internet Scale: A Ten Billion Signature Study of Weak Nonces in Digital Signatures\", accepted at the Network and Distributed System Security (NDSS) Symposium 2027.",
+    "license": "Apache-2.0",
+    "conference_acronym": "NDSS '27",
+    "conference_dates": "22-26 March 2027",
+    "conference_place": "Seoul, South Korea",
+    "conference_title": "Network and Distributed System Security Symposium 2027",
+    "conference_url": "https://www.ndss-symposium.org/ndss2027/",
+    "imprint_publisher": "Zenodo",
+    "related_identifiers": [
+        {
+            "identifier": "https://github.com/FHMS-ITS/harvesting-private-keys-artifacts",
+            "relation": "isContinuedBy",
+            "resource_type": "software",
+            "scheme": "url"
+        },
+        {
+            "identifier": "https://github.com/FHMS-ITS/harvesting-private-keys-artifacts/tree/v1",
+            "relation": "isSupplementTo",
+            "resource_type": "software",
+            "scheme": "url"
+        },
+        {
+            "identifier": "arXiv:2612.18307",
+            "relation": "isAlternateIdentifier",
+            "scheme": "arxiv"
+        }
+    ],
+    "keywords": [
+        "ECDSA",
+        "EdDSA",
+        "Schnorr",
+        "Digital Signatures",
+        "Weak Nonces",
+        "Biased Nonces",
+        "Nonce Reuse",
+        "Hidden Number Problem",
+        "Lattice Reduction",
+        "Key Recovery",
+        "Bitcoin",
+        "Ethereum",
+        "Solana",
+        "Cardano",
+        "DNSSEC"
+    ]
+}
