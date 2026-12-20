@@ -1,0 +1,18 @@
+{
+  "curves": {
+    "SECP256K1": {
+      "reduction": "flatter",
+      "reduction_params": {},
+      "algos": {
+        "ECDSA": {
+          "end": {
+            "zero_prefix": { "bias_loss": 2, "min_bias": 254 },
+            "zero_suffix": { "bias_loss": 2, "min_bias": 254 },
+            "common_prefix": { "bias_loss": 2, "min_bias": 254 },
+            "common_suffix": { "bias_loss": 2, "min_bias": 254 }
+          }
+        }
+      }
+    }
+  }
+}

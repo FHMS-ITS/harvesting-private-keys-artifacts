@@ -1,0 +1,11 @@
+{
+ "schema": "bn.ae.e2-reference/v1",
+ "subset": "smoke",
+ "seed": 2027,
+ "small_nonce_bits": 20,
+ "config_sha256": "b89f8f4065cdc0c3fc2a9462d1a0fbfe010e8cbd33398fc2ad75d08ae10daf83",
+ "dataset_sha256": "ecb70301c3dc510792525f67082f4f2beaeb349ff763ed3fe5ab2f1e0a1997dc",
+ "labels_sha256": "5045fbd613903d5bf3ffb6fbb54615a7ecb34784ed0c5e406d19d04f8d29e626",
+ "combined_sha256": "412608a4106b9cb588f74f5ae22c86e4ac0fb28c75403138ad37a631981ef7db",
+ "pixi_lock_sha256": "ff3c638fb79686f38bbafe11f61595808b3b5136f23be5d0a16a5b6bd570995b"
+}

@@ -1,0 +1,253 @@
+name: bn-ae-e5
+
+x-bn-env: &bn-env
+  BN_PG_URL: postgres://bn:bn@postgres:5432/bn
+  BN_AMQP_URL: amqp://bn:bn@rabbitmq:5672/?heartbeat=60
+  BN_CH_URL: clickhouse://bn:bn@clickhouse:9000/bn
+  BN_API_ADDR: api:50051
+  BN_QUEUE_SHARDS: "1"
+  BN_INGEST_SHARDS: "8"
+  BN_REGISTRY_DIR: /var/lib/bn/nonce-registry
+  BN_SMALL_NONCE_BLOOM_DIR: /var/lib/bn/small-nonce-bloom
+  BN_ATTACK_PARAMS_SOURCE: config
+  BN_ATTACK_PARAMS_CONFIG: /etc/bn/attack-params.json
+  BN_LIVE_SLIDE_JOB_TARGET_MS: "600000"
+  BN_LIVE_SLIDE_MAX_EMBEDDED_SIGS: "600000"
+
+x-bn-image: &bn-image
+  image: bn-ae/bn-e5:${BN_AE_TAG:?set by artifact/run.sh}
+  pull_policy: never
+
+services:
+  postgres:
+    image: bn-ae/e5-postgres:${BN_AE_TAG:?set by artifact/run.sh}
+    pull_policy: never
+    shm_size: 256m
+    stop_grace_period: 60s
+    environment:
+      POSTGRES_USER: bn
+      POSTGRES_PASSWORD: bn
+      POSTGRES_DB: bn
+    command: >
+      postgres
+      -c max_connections=120
+      -c max_locks_per_transaction=1024
+      -c shared_buffers=512MB
+      -c effective_cache_size=2GB
+      -c work_mem=16MB
+      -c maintenance_work_mem=256MB
+      -c max_wal_size=2GB
+      -c max_parallel_workers=4
+      -c max_parallel_workers_per_gather=2
+      -c idle_in_transaction_session_timeout=120s
+      -c autovacuum_max_workers=2
+      -c autovacuum_work_mem=128MB
+    volumes:
+      - pgdata:/var/lib/postgresql
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U bn -d bn"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  rabbitmq:
+    image: bn-ae/e5-rabbitmq:${BN_AE_TAG:?set by artifact/run.sh}
+    pull_policy: never
+    init: true
+    hostname: bn-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: bn
+      RABBITMQ_DEFAULT_PASS: bn
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "-rabbit consumer_timeout 15300000"
+    volumes:
+      - rabbitmq:/var/lib/rabbitmq
+    mem_limit: 1g
+    healthcheck:
+      test:
+        - CMD
+        - timeout
+        - "8"
+        - bash
+        - -c
+        - 'cred=$$(printf "%s:%s" "$$RABBITMQ_DEFAULT_USER" "$$RABBITMQ_DEFAULT_PASS" | base64 -w0) && exec 3<>/dev/tcp/127.0.0.1/15672 && printf "GET /api/health/checks/protocol-listener/amqp HTTP/1.1\r\nHost: localhost\r\nAuthorization: Basic %s\r\nConnection: close\r\n\r\n" "$$cred" >&3 && head -c 12 <&3 | grep -q " 200"'
+      interval: 5s
+      timeout: 10s
+      retries: 60
+      start_period: 20s
+
+  clickhouse:
+    image: bn-ae/e5-clickhouse:${BN_AE_TAG:?set by artifact/run.sh}
+    pull_policy: never
+    environment:
+      CLICKHOUSE_DB: bn
+      CLICKHOUSE_USER: bn
+      CLICKHOUSE_PASSWORD: bn
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - clickhouse:/var/lib/clickhouse
+    mem_limit: 2g
+    memswap_limit: 2g
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://$$(hostname):8123/ping || exit 1"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  data-init:
+    image: bn-ae/e5-postgres:${BN_AE_TAG:?set by artifact/run.sh}
+    pull_policy: never
+    user: "0:0"
+    entrypoint: ["chown", "-R", "65532:65532", "/data/nonce-registry", "/data/small-nonce-bloom"]
+    volumes:
+      - registry:/data/nonce-registry
+      - bloom:/data/small-nonce-bloom
+
+  migrate:
+    <<: *bn-image
+    environment: *bn-env
+    depends_on:
+      postgres: { condition: service_healthy }
+    command: ["migrate", "up"]
+
+  migrate-ch:
+    <<: *bn-image
+    environment: *bn-env
+    depends_on:
+      clickhouse: { condition: service_healthy }
+    command: ["migrate-ch", "up"]
+
+  bloom:
+    <<: *bn-image
+    environment: *bn-env
+    volumes:
+      - bloom:/var/lib/bn/small-nonce-bloom
+    depends_on:
+      data-init: { condition: service_completed_successfully }
+    command: ["build-small-nonce-bloom", "--dir", "/var/lib/bn/small-nonce-bloom",
+              "--max-bits", "16", "--fp", "1e-6"]
+
+  broker-init:
+    <<: *bn-image
+    environment: *bn-env
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+    command: ["ensure-broker-policy"]
+
+  source-register:
+    <<: *bn-image
+    environment: *bn-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    command: ["register-source", "--name", "verify-pipeline-synth", "--no-normalized",
+              "--description", "NDSS27 AE E5 synthetic corpus"]
+
+  source-target:
+    <<: *bn-image
+    environment: *bn-env
+    depends_on:
+      source-register: { condition: service_completed_successfully }
+    command: ["target", "enable", "--source", "verify-pipeline-synth",
+              "--type", "zero,common", "--position", "prefix,suffix,offset",
+              "--window-mode", "none", "--note", "NDSS27 AE E5"]
+
+  api:
+    <<: *bn-image
+    restart: "no"
+    environment: *bn-env
+    depends_on:
+      source-target: { condition: service_completed_successfully }
+      broker-init: { condition: service_completed_successfully }
+    command: ["api", "--grpc-addr=0.0.0.0:50051"]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/bn", "health-probe", "--addr=127.0.0.1:50051"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  ingest-worker:
+    <<: *bn-image
+    restart: "no"
+    environment:
+      <<: *bn-env
+      BN_INGEST_CONCURRENCY: "4"
+      BN_REUSE_CONCURRENCY: "2"
+      BN_PG_URL: postgres://bn:bn@postgres:5432/bn?options=-c%20max_parallel_workers_per_gather%3D0
+    volumes:
+      - registry:/var/lib/bn/nonce-registry
+      - bloom:/var/lib/bn/small-nonce-bloom
+    depends_on:
+      source-target: { condition: service_completed_successfully }
+      broker-init: { condition: service_completed_successfully }
+      bloom: { condition: service_completed_successfully }
+    command: ["ingest-worker", "--small-nonce-bloom-max-bits", "16", "--small-nonce-bloom-fp", "1e-6"]
+
+  schedule-dispatch:
+    <<: *bn-image
+    restart: "no"
+    environment:
+      <<: *bn-env
+      BN_SCHEDULE_CONCURRENCY: "2"
+      BN_SCHEDULE_JOBS_PER_MESSAGE: "32"
+    depends_on:
+      source-target: { condition: service_completed_successfully }
+      broker-init: { condition: service_completed_successfully }
+    command: ["schedule-dispatch"]
+
+  result-handler:
+    <<: *bn-image
+    restart: "no"
+    environment: *bn-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      migrate-ch: { condition: service_completed_successfully }
+      broker-init: { condition: service_completed_successfully }
+    command: ["result-handler"]
+
+  attack-worker:
+    image: bn-ae/attack-worker:${BN_AE_TAG:?set by artifact/run.sh}
+    pull_policy: never
+    restart: "no"
+    init: true
+    deploy:
+      replicas: 4
+      resources:
+        limits:
+          memory: 1G
+    environment:
+      BN_AMQP_URL: amqp://bn:bn@rabbitmq:5672/%2f?heartbeat=60
+      BN_PREFETCH: "1"
+      BN_QUEUE_SHARDS: "1"
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    depends_on:
+      broker-init: { condition: service_completed_successfully }
+    command: ["run"]
+
+  verify:
+    <<: *bn-image
+    profiles: ["verify"]
+    environment: *bn-env
+
+  tables:
+    image: bn-ae/artifact:${BN_AE_TAG:?set by artifact/run.sh}
+    pull_policy: never
+    profiles: ["tables"]
+    environment:
+      <<: *bn-env
+      PIXI_FROZEN: "true"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      migrate-ch: { condition: service_completed_successfully }
+    command: ["E4"]
+
+volumes:
+  pgdata:
+  rabbitmq:
+  clickhouse:
+  registry:
+  bloom:
+
+networks:
+  default:
+    internal: true

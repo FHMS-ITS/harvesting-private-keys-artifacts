@@ -1,0 +1,53 @@
+# syntax=docker/dockerfile:1.19@sha256:b6afd42430b15f2d2a4c5a02b919e98a525b785b1aaff16747d2f623364e39b6
+FROM rust:1.96-bookworm@sha256:a339861ae23e9abb272cea45dfafde21760d2ce6577a70f8a926153677902663
+
+ARG PIXI_VERSION=0.86.0
+ARG PIXI_SHA256=7aed9ee27a0570cd53b7d59d213a303fbe0a61b879928393ce394951bae4b1c7
+RUN curl -fsSL -o /usr/local/bin/pixi \
+      "https://github.com/prefix-dev/pixi/releases/download/v${PIXI_VERSION}/pixi-x86_64-unknown-linux-musl" \
+ && echo "${PIXI_SHA256}  /usr/local/bin/pixi" | sha256sum -c - \
+ && chmod 0755 /usr/local/bin/pixi
+
+WORKDIR /artifact
+COPY pyproject.toml pixi.lock ./
+RUN --mount=type=cache,target=/root/.cache/rattler \
+    pixi install --locked -e default \
+ && pixi install --locked -e analysis-writeback \
+ && chmod -R a+rwX /artifact/.pixi
+
+COPY --exclude=.git . .
+
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=cache,target=/root/go/pkg/mod \
+    pixi run --frozen -e default bash -ec ' \
+      bin=artifact/.bin; mkdir -p "$bin"; \
+      go build -o "$bin/ae-capture" ./artifact/cmd/ae-capture; \
+      go build -o "$bin/ae-fakenode" ./artifact/cmd/ae-fakenode; \
+      go -C extractors/openintel build -o "/artifact/$bin/openintel" ./cmd/openintel; \
+      go build -trimpath -o "$bin/bn" ./cmd/bn; \
+      export CARGO_TARGET_DIR=artifact/.target; \
+      for spec in solana:solana-ae-replay bitcoin:bitcoin_sig_extract \
+          ethereum:ethereum-extractor cardano:cardano-ae-replay; do \
+        cargo build --release --locked --manifest-path "extractors/${spec%%:*}/Cargo.toml" \
+          --bin "${spec#*:}"; \
+        install -m 0755 "$CARGO_TARGET_DIR/release/${spec#*:}" "$bin/"; \
+      done; \
+      unset CARGO_TARGET_DIR; \
+      cargo build --release --locked --manifest-path rust/Cargo.toml --bin tools; \
+      install -m 0755 rust/target/release/tools "$bin/tools"' \
+ && flatter_lib="$(dirname "$(find rust/target/release/build -path '*/lattice-ffi-*/out/lib/libflatter.so')")" \
+ && test "$(printf '%s\n' "${flatter_lib}" | wc -l)" -eq 1 \
+ && tar -cf /tmp/flatter-lib.tar "${flatter_lib}" \
+ && rm -rf rust/target artifact/.target \
+ && tar -xf /tmp/flatter-lib.tar && rm /tmp/flatter-lib.tar \
+ && for b in artifact/.bin/*; do \
+      if ldd "$b" | grep -q 'not found'; then \
+        echo "unresolved shared library in $b:" >&2; ldd "$b" >&2; exit 1; \
+      fi; \
+    done \
+ && mkdir -p artifact/out \
+ && find /artifact -path /artifact/.pixi -prune -o -exec chmod a+rwX {} +
+
+ENV OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HOME=/tmp
+ENTRYPOINT ["/artifact/artifact/run.sh", "in-image"]

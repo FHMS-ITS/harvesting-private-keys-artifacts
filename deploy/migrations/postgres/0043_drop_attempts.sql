@@ -1,0 +1,103 @@
+-- +goose Up
+DROP TABLE bn.attempts;
+
+-- +goose Down
+CREATE TABLE bn.attempts (
+    pubkey                 BYTEA       NOT NULL,
+    source                 TEXT        NOT NULL,
+    bias_type              SMALLINT    NOT NULL,
+    bias_position          SMALLINT    NOT NULL,
+    bias_size              INT         NOT NULL,
+    signature_count        INT         NOT NULL,
+    normalized             BOOLEAN     NOT NULL,
+    job_id                 UUID        NOT NULL,
+    curve                  SMALLINT    NOT NULL,
+    algo                   SMALLINT    NOT NULL,
+    outcome                SMALLINT    NOT NULL,
+    wall_time_us           BIGINT      NOT NULL,
+    completed_at_ms        BIGINT      NOT NULL,
+    recovered_private_key  BYTEA,
+    error_message          TEXT,
+    winning_offset         BIGINT,
+    reductions             BIGINT      NOT NULL DEFAULT 0,
+    PRIMARY KEY (pubkey, source, bias_type, bias_position, bias_size, signature_count, normalized),
+    CONSTRAINT attempts_curve_chk            CHECK (curve BETWEEN 1 AND 9),
+    CONSTRAINT attempts_algo_chk             CHECK (algo IN (1, 2, 3)),
+    CONSTRAINT attempts_outcome_chk          CHECK (outcome IN (1, 2, 3)),
+    CONSTRAINT attempts_bias_type_chk        CHECK (bias_type IN (1, 2)),
+    CONSTRAINT attempts_bias_position_chk    CHECK (bias_position IN (1, 2) OR bias_position > 1000),
+    CONSTRAINT attempts_bias_size_chk        CHECK (bias_size > 0),
+    CONSTRAINT attempts_signature_count_chk  CHECK (signature_count > 0),
+    CONSTRAINT attempts_winoff_chk           CHECK (
+        (outcome = 1 AND winning_offset >= 0) OR (outcome <> 1 AND winning_offset IS NULL))
+) PARTITION BY HASH (pubkey);
+CREATE TABLE bn.attempts_0 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 0);
+CREATE TABLE bn.attempts_1 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 1);
+CREATE TABLE bn.attempts_2 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 2);
+CREATE TABLE bn.attempts_3 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 3);
+CREATE TABLE bn.attempts_4 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 4);
+CREATE TABLE bn.attempts_5 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 5);
+CREATE TABLE bn.attempts_6 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 6);
+CREATE TABLE bn.attempts_7 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 7);
+CREATE TABLE bn.attempts_8 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 8);
+CREATE TABLE bn.attempts_9 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 9);
+CREATE TABLE bn.attempts_10 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 10);
+CREATE TABLE bn.attempts_11 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 11);
+CREATE TABLE bn.attempts_12 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 12);
+CREATE TABLE bn.attempts_13 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 13);
+CREATE TABLE bn.attempts_14 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 14);
+CREATE TABLE bn.attempts_15 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 15);
+CREATE TABLE bn.attempts_16 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 16);
+CREATE TABLE bn.attempts_17 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 17);
+CREATE TABLE bn.attempts_18 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 18);
+CREATE TABLE bn.attempts_19 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 19);
+CREATE TABLE bn.attempts_20 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 20);
+CREATE TABLE bn.attempts_21 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 21);
+CREATE TABLE bn.attempts_22 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 22);
+CREATE TABLE bn.attempts_23 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 23);
+CREATE TABLE bn.attempts_24 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 24);
+CREATE TABLE bn.attempts_25 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 25);
+CREATE TABLE bn.attempts_26 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 26);
+CREATE TABLE bn.attempts_27 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 27);
+CREATE TABLE bn.attempts_28 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 28);
+CREATE TABLE bn.attempts_29 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 29);
+CREATE TABLE bn.attempts_30 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 30);
+CREATE TABLE bn.attempts_31 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 31);
+CREATE TABLE bn.attempts_32 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 32);
+CREATE TABLE bn.attempts_33 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 33);
+CREATE TABLE bn.attempts_34 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 34);
+CREATE TABLE bn.attempts_35 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 35);
+CREATE TABLE bn.attempts_36 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 36);
+CREATE TABLE bn.attempts_37 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 37);
+CREATE TABLE bn.attempts_38 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 38);
+CREATE TABLE bn.attempts_39 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 39);
+CREATE TABLE bn.attempts_40 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 40);
+CREATE TABLE bn.attempts_41 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 41);
+CREATE TABLE bn.attempts_42 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 42);
+CREATE TABLE bn.attempts_43 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 43);
+CREATE TABLE bn.attempts_44 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 44);
+CREATE TABLE bn.attempts_45 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 45);
+CREATE TABLE bn.attempts_46 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 46);
+CREATE TABLE bn.attempts_47 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 47);
+CREATE TABLE bn.attempts_48 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 48);
+CREATE TABLE bn.attempts_49 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 49);
+CREATE TABLE bn.attempts_50 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 50);
+CREATE TABLE bn.attempts_51 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 51);
+CREATE TABLE bn.attempts_52 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 52);
+CREATE TABLE bn.attempts_53 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 53);
+CREATE TABLE bn.attempts_54 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 54);
+CREATE TABLE bn.attempts_55 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 55);
+CREATE TABLE bn.attempts_56 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 56);
+CREATE TABLE bn.attempts_57 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 57);
+CREATE TABLE bn.attempts_58 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 58);
+CREATE TABLE bn.attempts_59 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 59);
+CREATE TABLE bn.attempts_60 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 60);
+CREATE TABLE bn.attempts_61 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 61);
+CREATE TABLE bn.attempts_62 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 62);
+CREATE TABLE bn.attempts_63 PARTITION OF bn.attempts FOR VALUES WITH (MODULUS 64, REMAINDER 63);
+CREATE INDEX idx_attempts_success
+    ON bn.attempts (completed_at_ms, source, bias_type, bias_position)
+    WHERE outcome = 1;
+CREATE INDEX idx_attempts_error
+    ON bn.attempts (completed_at_ms, error_message)
+    WHERE outcome = 3;

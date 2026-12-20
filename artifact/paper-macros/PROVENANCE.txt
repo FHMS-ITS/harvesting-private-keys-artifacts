@@ -1,0 +1,27 @@
+Paper macro files of arXiv:2612.18307v1
+"Harvesting Private Keys at Internet Scale: A Ten Billion Signature Study of Weak Nonces in
+Digital Signatures".
+
+Source:     arXiv e-print (LaTeX source) of 2612.18307, version v1
+            (https://arxiv.org/e-print/2612.18307)
+Retrieved:  2026-12-14
+e-print:    sha256 2375078f9c9120efaae988cc3b1c5b925633dc5a755b64da57b8493639e1ba6a (gzip of the source tar)
+
+The files below are the unmodified files of the paper source, copied byte for byte from the
+e-print at the same relative paths. The paper's main.tex reads them with \input{data/gen-numbers},
+\input{data/numbers}, \input{data/gen-solana-cardano} and \input{tables/common}; Table I is
+tables/signature_sources.tex. No prose sources of the paper are included.
+
+  data/gen-numbers.tex           generated numbers file ("% Generated: 2026-08-20 13:08", the
+                                 header analysis.numbers writes in build-artifacts.sh step 3)
+  data/numbers.tex               hand-maintained macros of the paper
+  data/gen-solana-cardano.tex    on-chain forensics macros; not produced by build-artifacts.sh
+  tables/signature_sources.tex   Table I (reads the macros above)
+  tables/common.tex              table helper macros
+
+sha256 (checked by artifact/e4.py on every run):
+342aeb973bb724e01d53c3b30befd8ca4be89c0b6f678dfac8cfdb6d9858f440  data/gen-numbers.tex
+ad12881d624af127e3c4656175d4066ebc06835584c513e2b6a61e9747a0750e  data/numbers.tex
+460658b3c5ec631a6c18c4d1fd210f451519b8be860d1aa1493902edeeacdac9  data/gen-solana-cardano.tex
+fe9eb7a4fbb08b95c7bc5863ed9b3e04b5d6a90c41db6f98999ed2019b8236fa  tables/signature_sources.tex
+67bd558da8f26dbb72d0c1578acc8c724226f923f099ac6760485254ff59009e  tables/common.tex

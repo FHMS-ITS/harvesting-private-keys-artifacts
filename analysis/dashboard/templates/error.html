@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}No analysis{% endblock %}
+{% block content %}
+<div class="error">
+  <h2>Nothing to show</h2>
+  <p class="muted">{{ reason }}</p>
+  <p>Build the analysis SQLite with <code>pixi run analyze --sqlite &lt;file&gt;</code>, then serve that file.</p>
+</div>
+{% endblock %}

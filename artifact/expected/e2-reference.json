@@ -1,0 +1,11 @@
+{
+ "schema": "bn.ae.e2-reference/v1",
+ "subset": "full",
+ "seed": 2027,
+ "small_nonce_bits": 20,
+ "config_sha256": "b89f8f4065cdc0c3fc2a9462d1a0fbfe010e8cbd33398fc2ad75d08ae10daf83",
+ "dataset_sha256": "60905996095ef08f31bb9448950b9bf90324a023d5900e6db377d7d8455048d0",
+ "labels_sha256": "b877d8fc487cf08e89349c005a6a21eabde325835edad61c49a3af9ee66a0624",
+ "combined_sha256": "6258c71f282c3553399a72afe069e76cad203a50d7b8cbf879da32531085cc26",
+ "pixi_lock_sha256": "ff3c638fb79686f38bbafe11f61595808b3b5136f23be5d0a16a5b6bd570995b"
+}

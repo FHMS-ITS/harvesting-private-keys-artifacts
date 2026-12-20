@@ -1,0 +1,209 @@
+[tool.pixi.workspace]
+name = "biased-nonces-workspace"
+version = "0.1.0"
+description = "Monorepo for ECDSA biased nonce attack tooling"
+authors = ["Samson Umezulike <umezulike@fh-muenster.de>"]
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[tool.pixi.activation.env]
+PKG_CONFIG_PATH = "$CONDA_PREFIX/lib/pkgconfig"
+CGO_CFLAGS = "-I$CONDA_PREFIX/include"
+CGO_LDFLAGS = "-L$CONDA_PREFIX/lib -Wl,-rpath,$CONDA_PREFIX/lib"
+
+[tool.pixi.tasks]
+validate = { cmd = "validate-pyproject pyproject.toml", inputs = ["pyproject.toml"] }
+
+compose-config = { cmd = "DATA_DIR=/tmp COMPOSE_PROFILES='*' docker compose config --quiet", inputs = ["docker-compose.yaml"] }
+
+schemas = "buf generate"
+schemas-lint = "buf lint"
+schemas-freshness = "buf generate && git diff --exit-code schemas/gen"
+schemas-check = { depends-on = ["schemas-lint", "schemas-freshness"] }
+
+constants-gen = "go run ./scripts/constants-gen"
+constants-freshness = "go run ./scripts/constants-gen && git diff --exit-code docs/reference/constants.md"
+
+go-build = "go build ./..."
+go-vet = "go vet ./..."
+go-test = { cmd = "go test ./...", env = { TESTCONTAINERS_RYUK_RECONNECTION_TIMEOUT = "60s" } }
+
+cargo-build = "cargo build --manifest-path rust/Cargo.toml"
+cargo-test = "cargo test --release --manifest-path rust/Cargo.toml"
+cargo-clippy = "cargo clippy --manifest-path rust/Cargo.toml --lib --bins --tests --benches -- -D warnings"
+cargo-fmt = "git ls-files -- rust extractors | grep -E '\\.rs$' | xargs rustfmt --edition 2021"
+cargo-fmt-check = "git ls-files -- rust extractors | grep -E '\\.rs$' | xargs rustfmt --edition 2021 --check"
+cargo-bench = "cargo bench --manifest-path rust/Cargo.toml"
+
+ethereum-extractor-build = "cargo build --manifest-path extractors/ethereum/Cargo.toml"
+ethereum-extractor-test = "cargo test --manifest-path extractors/ethereum/Cargo.toml"
+ethereum-extractor-clippy = "cargo clippy --manifest-path extractors/ethereum/Cargo.toml --all-targets -- -D warnings"
+bitcoin-extractor-build = "cargo build --manifest-path extractors/bitcoin/Cargo.toml"
+bitcoin-extractor-test = "cargo test --manifest-path extractors/bitcoin/Cargo.toml"
+bitcoin-extractor-clippy = "cargo clippy --manifest-path extractors/bitcoin/Cargo.toml --all-targets -- -D warnings"
+solana-extractor-build = "cargo build --manifest-path extractors/solana/Cargo.toml"
+solana-extractor-test = "cargo test --manifest-path extractors/solana/Cargo.toml"
+solana-extractor-clippy = "cargo clippy --manifest-path extractors/solana/Cargo.toml --all-targets -- -D warnings"
+cardano-extractor-build = "cargo build --manifest-path extractors/cardano/Cargo.toml"
+cardano-extractor-test = "cargo test --manifest-path extractors/cardano/Cargo.toml"
+cardano-extractor-clippy = "cargo clippy --manifest-path extractors/cardano/Cargo.toml --all-targets -- -D warnings"
+rate-limit-build = "cargo build --manifest-path extractors/rate-limit/Cargo.toml"
+rate-limit-clippy = "cargo clippy --manifest-path extractors/rate-limit/Cargo.toml --all-features --all-targets -- -D warnings"
+rate-limit-test = "cargo test --manifest-path extractors/rate-limit/Cargo.toml --all-features"
+common-extractor-build = "cargo build --manifest-path extractors/common/Cargo.toml --all-features"
+common-extractor-clippy = "cargo clippy --manifest-path extractors/common/Cargo.toml --all-features --all-targets -- -D warnings"
+common-extractor-test = "cargo test --manifest-path extractors/common/Cargo.toml --all-features"
+dnssec-extractor-build = "go -C extractors/dnssec/crawler build ./..."
+dnssec-extractor-vet = "go -C extractors/dnssec/crawler vet ./..."
+dnssec-extractor-test = "go -C extractors/dnssec/crawler test ./..."
+tls-extractor-build = "go -C extractors/tls build ./..."
+tls-extractor-vet = "go -C extractors/tls vet ./..."
+tls-extractor-test = "go -C extractors/tls test ./..."
+pypi-extractor-build = "go -C extractors/pypi build ./..."
+pypi-extractor-vet = "go -C extractors/pypi vet ./..."
+pypi-extractor-test = "go -C extractors/pypi test ./..."
+openintel-extractor-build = "go -C extractors/openintel build ./..."
+openintel-extractor-vet = "go -C extractors/openintel vet ./..."
+openintel-extractor-test = "go -C extractors/openintel test ./..."
+openintel-extractor-race = "go -C extractors/openintel test -race ./pace/..."
+openintel-extractor-sink-race = "go -C extractors/openintel test -race -run TestGrpcSubmitSink ."
+apk-extractor-build = "cargo build --manifest-path extractors/apk/Cargo.toml"
+apk-extractor-test = "cargo test --manifest-path extractors/apk/Cargo.toml"
+apk-extractor-clippy = "cargo clippy --manifest-path extractors/apk/Cargo.toml --all-targets -- -D warnings"
+git-collector-build = "go -C extractors/git/collector build ./..."
+git-collector-vet = "go -C extractors/git/collector vet ./..."
+git-collector-test = "go -C extractors/git/collector test ./..."
+git-extractor-build = "cargo build --manifest-path extractors/git/extractor/Cargo.toml"
+git-extractor-test = "cargo test --manifest-path extractors/git/extractor/Cargo.toml"
+git-extractor-clippy = "cargo clippy --manifest-path extractors/git/extractor/Cargo.toml --all-targets -- -D warnings"
+
+db-migrate-up = "go run ./cmd/bn migrate up"
+db-migrate-down = "go run ./cmd/bn migrate down"
+db-migrate-status = "go run ./cmd/bn migrate status"
+seed-attack-params = "go run ./cmd/bn seed-attack-params --from internal/seed/testdata/attack_params.example.jsonl"
+
+verify-corpus = "cargo run --release --manifest-path rust/Cargo.toml --bin tools -- verify-corpus-gen --out internal/verify/corpus/testdata/synth"
+verify-corpus-check = "cargo run --release --manifest-path rust/Cargo.toml --bin tools -- verify-corpus-gen --out internal/verify/corpus/testdata/synth && git diff --exit-code internal/verify/corpus/testdata/synth"
+
+feasible-fixture = "go run ./cmd/bn feasible-dump --config scripts/backfill_estimate/testdata/parity-params.json --out scripts/backfill_estimate/testdata/feasible-fixture.json"
+feasible-fixture-check = "go run ./cmd/bn feasible-dump --config scripts/backfill_estimate/testdata/parity-params.json --out scripts/backfill_estimate/testdata/feasible-fixture.json && git diff --exit-code scripts/backfill_estimate/testdata/feasible-fixture.json"
+
+window-fixture = "go run ./cmd/window-fixture --out scripts/backfill_estimate/testdata/window-fixture.json"
+window-fixture-check = "go run ./cmd/window-fixture --out scripts/backfill_estimate/testdata/window-fixture.json && git diff --exit-code scripts/backfill_estimate/testdata/window-fixture.json"
+
+check = { depends-on = ["validate", "compose-config", "schemas-check", "constants-freshness", "go-build", "go-vet", "cargo-build", "cargo-clippy", "cargo-fmt-check", "ethereum-extractor-build", "ethereum-extractor-clippy", "bitcoin-extractor-build", "bitcoin-extractor-clippy", "solana-extractor-build", "solana-extractor-clippy", "cardano-extractor-build", "cardano-extractor-clippy", "common-extractor-build", "common-extractor-clippy", "rate-limit-build", "rate-limit-clippy", "dnssec-extractor-build", "dnssec-extractor-vet", "tls-extractor-build", "tls-extractor-vet", "pypi-extractor-build", "pypi-extractor-vet", "openintel-extractor-build", "openintel-extractor-vet", "apk-extractor-build", "apk-extractor-clippy", "git-collector-build", "git-collector-vet", "git-extractor-build", "git-extractor-clippy", "verify-corpus-check", "feasible-fixture-check", "window-fixture-check", { task = "docs", environment = "docs" }, { task = "writeback-lint", environment = "analysis-writeback" }, "backfill-estimate-lint", "pot-controller-lint"] }
+test = { depends-on = ["go-test", "cargo-test", "ethereum-extractor-test", "bitcoin-extractor-test", "solana-extractor-test", "cardano-extractor-test", "common-extractor-test", "rate-limit-test", "dnssec-extractor-test", "tls-extractor-test", "pypi-extractor-test", "openintel-extractor-test", "openintel-extractor-race", "openintel-extractor-sink-race", "apk-extractor-test", "git-collector-test", "git-extractor-test", { task = "writeback-test", environment = "analysis-writeback" }, "backfill-estimate-test", "scripts-test", "pot-controller-test"] }
+all = { depends-on = ["check", "test"] }
+
+estimate = { cmd = "PYTHONPATH=$PIXI_PROJECT_ROOT/scripts python -m backfill_estimate", env = { OPENBLAS_NUM_THREADS = "1", OMP_NUM_THREADS = "1" } }
+backfill-estimate-test = "pytest scripts/backfill_estimate"
+scripts-test = "pytest scripts/tests"
+backfill-estimate-lint = { depends-on = ["backfill-estimate-ruff-check", "backfill-estimate-ruff-format"] }
+backfill-estimate-ruff-check = "ruff check scripts/backfill_estimate"
+backfill-estimate-ruff-format = "ruff format --check scripts/backfill_estimate"
+
+pot-controller-test = "pytest scripts/pot_controller"
+pot-controller-lint = { depends-on = ["pot-controller-ruff-check", "pot-controller-ruff-format"] }
+pot-controller-ruff-check = "ruff check scripts/pot_controller"
+pot-controller-ruff-format = "ruff format --check scripts/pot_controller"
+
+[tool.pixi.dependencies]
+go = ">=1.22,<2"
+buf = ">=1.30"
+validate-pyproject = ">=0.24.1,<0.25"
+cmake = ">=3.13"
+cxx-compiler = "*"
+eigen = ">=3.3,<4"
+gmp = "*"
+mpfr = "*"
+blas-devel = "*"
+openblas = "*"
+libprotobuf = "*"
+fplll = ">=5,<6"
+rocksdb = ">=10,<11"
+zlib = "*"
+python = ">=3.12"
+pytest = ">=8"
+ruff = ">=0.6"
+rich = ">=13"
+
+[tool.pixi.feature.docs.dependencies]
+mkdocs-material = ">=9.5,<10"
+mkdocs-include-markdown-plugin = ">=6.0,<7"
+
+[tool.pixi.feature.docs.tasks]
+docs = "mkdocs build --strict"
+docs-serve = "mkdocs serve"
+
+[tool.pixi.feature.analysis-writeback.dependencies]
+python = ">=3.12"
+psycopg = ">=3.2"
+pycryptodome = ">=3.20,<4"
+coincurve = ">=20,<22"
+httpx = ">=0.27,<1"
+ecdsa = ">=0.19,<1"
+flask = ">=3,<4"
+matplotlib = ">=3.8,<4"
+pytest = ">=8"
+ruff = ">=0.6"
+
+[tool.pixi.feature.analysis-writeback.pypi-dependencies]
+testcontainers = ">=4,<5"
+requests = ">=2.20,<3"
+clickhouse-driver = ">=0.2,<1"
+base58 = ">=2,<3"
+bech32 = ">=1.2,<2"
+bech32m = ">=1,<2"
+nicegui = ">=3.0.4,<4"
+
+[tool.pixi.feature.analysis-writeback.tasks]
+writeback-test = "pytest analysis/writeback analysis/classification analysis/funds analysis/seed analysis/analyze analysis/correlate analysis/dashboard analysis/figures analysis/tables analysis/numbers analysis/fingerprint analysis/paper_artifacts analysis/eval_viewer analysis/scatter analysis/nonce_lookup analysis/tests"
+writeback-lint = { depends-on = ["writeback-ruff-check", "writeback-ruff-format"] }
+writeback-ruff-check = "ruff check analysis"
+writeback-ruff-format = "ruff format --check analysis"
+report-funds = "python -m analysis.funds"
+nonce-lookup = "python -m analysis.nonce_lookup"
+seed = "python -m analysis.seed seed"
+analyze = "python -m analysis.analyze"
+correlate = "python -m analysis.correlate"
+dashboard = "python -m analysis.dashboard"
+eval-viewer = "python -m analysis.eval_viewer"
+migrate-overrides = "python -m analysis.eval_viewer.migrate_overrides"
+tables = "python -m analysis.tables"
+paper-artifacts = "python -m analysis.paper_artifacts"
+figures = "python -m analysis.figures"
+clusters = "python -m analysis.clusters"
+scatter = "python -m analysis.scatter"
+fingerprint = "python -m analysis.fingerprint"
+
+[tool.pixi.feature.worker-build.dependencies]
+cmake = ">=3.13"
+cxx-compiler = "*"
+eigen = ">=3.3,<4"
+gmp = "*"
+mpfr = "*"
+blas-devel = "*"
+openblas = "*"
+fplll = ">=5,<6"
+
+[tool.pixi.environments]
+docs = { features = ["docs"], no-default-feature = true }
+analysis-writeback = { features = ["analysis-writeback"], no-default-feature = true }
+worker-build = { features = ["worker-build"], no-default-feature = true }
+
+[tool.ruff]
+line-length = 100
+include = ["analysis/**/*.py", "scripts/backfill_estimate/**/*.py", "scripts/pot_controller/**/*.py"]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "W",
+    "B",
+    "I",
+    "UP",
+]
+
+[tool.ruff.format]
+preview = true

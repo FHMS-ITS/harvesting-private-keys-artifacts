@@ -1,0 +1,18 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/curve-ops",
+    "crates/hnp",
+    "crates/lattice-ffi",
+    "crates/worker",
+    "crates/tools",
+]
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+publish = false
+
+[workspace.dependencies]
+biased-nonces-schemas = { path = "../schemas/gen/rust" }
+prost = "0.13"

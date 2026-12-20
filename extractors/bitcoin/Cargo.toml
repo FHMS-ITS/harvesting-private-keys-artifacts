@@ -1,0 +1,58 @@
+[package]
+name = "bitcoin_sig_extract"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "bitcoin_sig_extract"
+path = "src/lib.rs"
+
+[[bin]]
+name = "bitcoin_sig_extract"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = 1
+
+[dependencies]
+bitcoin = { version = "0.32", features = ["serde"] }
+secp256k1 = { version = "0.29", features = ["global-context", "recovery"] }
+dashmap = "6"
+rayon = "1"
+crossbeam-channel = "0.5"
+clap = { version = "4", features = ["derive", "env"] }
+serde = { version = "1", features = ["derive"] }
+serde_bytes = "0.11"
+serde_json = "1"
+bincode = "1"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+anyhow = "1"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+indicatif = "0.17"
+hex = "0.4"
+extractor-ratelimit = { path = "../rate-limit", features = ["shared"] }
+extractor-common = { path = "../common", features = ["reorg", "metrics", "pot-sink", "atomic"] }
+sha2 = "0.10"
+memmap2 = "0.9"
+prost = "0.13"
+tonic = { version = "0.12", default-features = false, features = ["codegen", "prost", "transport"] }
+tokio = { version = "1", default-features = false, features = ["rt", "rt-multi-thread", "macros", "signal", "net", "io-util"] }
+prometheus = "0.13"
+hyper = { version = "1.10", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio", "server", "server-auto", "http1"] }
+http-body-util = "0.1"
+tokio-stream = { version = "0.1", default-features = false }
+
+[dev-dependencies]
+tempfile = "3"
+rand = "0.8"
+rand_chacha = "0.3"
+
+[build-dependencies]
+tonic-build = { version = "0.12", default-features = false, features = ["prost"] }
+protoc-bin-vendored = "3"

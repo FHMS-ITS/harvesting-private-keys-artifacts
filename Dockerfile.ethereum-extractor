@@ -1,0 +1,32 @@
+# syntax=docker/dockerfile:1.7
+
+FROM rust:1.96-bookworm AS builder
+WORKDIR /src
+
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update && \
+    apt-get install -y --no-install-recommends protobuf-compiler
+
+COPY extractors/ethereum/Cargo.toml extractors/ethereum/build.rs ./extractors/ethereum/
+COPY extractors/ethereum/src/ ./extractors/ethereum/src/
+COPY extractors/rate-limit/Cargo.toml extractors/rate-limit/lease.lua ./extractors/rate-limit/
+COPY extractors/rate-limit/src/ ./extractors/rate-limit/src/
+COPY extractors/common/Cargo.toml extractors/common/build.rs ./extractors/common/
+COPY extractors/common/src/ ./extractors/common/src/
+COPY schemas/gen/rust/ ./schemas/gen/rust/
+COPY schemas/biased_nonces/ ./schemas/biased_nonces/
+
+RUN --mount=type=cache,target=/root/.cargo/registry \
+    --mount=type=cache,target=/src/extractors/ethereum/target \
+    cargo build --release --manifest-path extractors/ethereum/Cargo.toml && \
+    mkdir -p /out && \
+    cp extractors/ethereum/target/release/ethereum-extractor /out/ethereum-extractor
+
+FROM debian:12-slim
+RUN useradd --system --uid 10003 --no-create-home --shell /usr/sbin/nologin ethereum
+COPY --from=builder /out/ethereum-extractor /usr/local/bin/ethereum-extractor
+RUN mkdir -p /var/lib/bn/ethereum-extractor-state && \
+    chown ethereum /var/lib/bn/ethereum-extractor-state
+USER ethereum
+ENTRYPOINT ["/usr/local/bin/ethereum-extractor"]

@@ -1,0 +1,13 @@
+# syntax=docker/dockerfile:1.7
+FROM python:3.12-slim
+
+RUN pip install --no-cache-dir "redis>=5,<6"
+
+WORKDIR /app
+COPY scripts/pot_controller/ ./pot_controller/
+
+ENV PYTHONUNBUFFERED=1
+RUN useradd --system --no-create-home potctl
+USER potctl
+
+ENTRYPOINT ["python", "-m", "pot_controller"]

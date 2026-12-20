@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package biased_nonces.v1;
+
+import "biased_nonces/v1/types.proto";
+
+option go_package = "bn/schemas/gen/go/biased_nonces/v1;biased_noncesv1";
+
+message Bundle {
+  bytes pubkey = 1;
+  Curve curve = 2;
+  Algo algo = 3;
+  string source = 4;
+  map<string, string> pubkey_metadata = 5;
+  repeated Signature signatures = 6;
+}
+
+message SubmitRequest {
+  string submission_id = 1;
+  Bundle bundle = 2;
+  reserved 3;
+  reserved "suppress_hnp_scheduling";
+}
+
+message SubmitResponse {
+  uint64 accepted_count = 1;
+  uint64 rejected_count = 2;
+  string error_message = 3;
+}
+
+service IngestService {
+  rpc SubmitBatch(SubmitRequest) returns (SubmitResponse);
+  rpc SubmitStream(stream SubmitRequest) returns (SubmitResponse);
+}

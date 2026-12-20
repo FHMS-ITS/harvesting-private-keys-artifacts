@@ -1,0 +1,9 @@
+[
+ { "name": "bitcoin", "normalized": true, "description": "Bitcoin mainnet (legacy/Segwit/Taproot)" },
+ { "name": "eth-mainnet", "normalized": true, "description": "Ethereum mainnet" },
+ { "name": "dnssec", "normalized": false, "description": "DNSSEC RRSIG signatures" },
+ { "name": "solana", "normalized": false, "description": "Solana" },
+ { "name": "ssh", "normalized": false, "description": "SSH" },
+ { "name": "tls", "normalized": false, "description": "TLS" },
+ { "name": "cardano", "normalized": false, "description": "Cardano" }
+]

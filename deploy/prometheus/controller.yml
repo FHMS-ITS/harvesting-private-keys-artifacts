@@ -1,0 +1,101 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: biased-nonces
+    role: controller
+
+rule_files:
+  - /etc/prometheus/rules.yml
+
+scrape_configs:
+  - job_name: bn-api
+    static_configs:
+      - targets: ["bn-api:9100"]
+        labels: { binary: bn-api }
+
+  - job_name: bn-ingest-worker
+    static_configs:
+      - targets: ["bn-ingest-worker:9100"]
+        labels: { binary: bn-ingest-worker }
+
+  - job_name: bn-schedule-dispatch
+    dns_sd_configs:
+      - names: ["bn-schedule-dispatch"]
+        type: A
+        port: 9100
+        refresh_interval: 30s
+    relabel_configs:
+      - target_label: binary
+        replacement: bn-schedule-dispatch
+
+  - job_name: bn-result-handler
+    dns_sd_configs:
+      - names: ["bn-result-handler"]
+        type: A
+        port: 9100
+        refresh_interval: 30s
+    relabel_configs:
+      - target_label: binary
+        replacement: bn-result-handler
+
+  - job_name: bn-maintenance
+    static_configs:
+      - targets: ["bn-maintenance:9100"]
+        labels: { binary: bn-maintenance }
+
+  - job_name: bn-reuse-solver
+    static_configs:
+      - targets: ["bn-reuse-solver:9100"]
+        labels: { binary: bn-reuse-solver }
+
+  - job_name: cardano-extractor
+    static_configs:
+      - targets: ["cardano-extractor:9100"]
+        labels: { binary: cardano-extractor }
+
+  - job_name: ethereum-extractor
+    static_configs:
+      - targets: ["ethereum-extractor:9100"]
+        labels: { binary: ethereum-extractor }
+      - targets: ["gnosis-extractor:9100"]
+        labels: { binary: ethereum-extractor }
+
+  - job_name: bitcoin-extractor
+    static_configs:
+      - targets: ["bitcoin-extractor:9100"]
+        labels: { binary: bitcoin-extractor }
+
+  - job_name: solana-extractor
+    static_configs:
+      - targets: ["solana-extractor:9100"]
+        labels: { binary: solana-extractor }
+
+  - job_name: shared-pot-controller
+    static_configs:
+      - targets: ["shared-pot-controller:9110"]
+        labels: { binary: shared-pot-controller }
+
+  - job_name: rabbitmq
+    metrics_path: /metrics/detailed
+    params:
+      family: [queue_coarse_metrics, queue_consumer_count]
+    static_configs:
+      - targets: ["rabbitmq:15692"]
+        labels: { binary: rabbitmq }
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: 'rabbitmq_detailed_(queue_.*)'
+        target_label: __name__
+        replacement: 'rabbitmq_${1}'
+
+  - job_name: node-exporter
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels: { binary: node-exporter, host: controller }
+
+  - job_name: node-exporter-host
+    scrape_interval: 5s
+    static_configs:
+      - targets: ["host.docker.internal:9100"]
+        labels: { binary: node-exporter-host, host: controller }

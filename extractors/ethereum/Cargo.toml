@@ -1,0 +1,63 @@
+[package]
+name = "ethereum-extractor"
+version = "0.1.0"
+edition = "2021"
+publish = false
+build = "build.rs"
+
+[[bin]]
+name = "ethereum-extractor"
+path = "src/main.rs"
+
+[lib]
+name = "ethereum_extractor"
+path = "src/lib.rs"
+
+[build-dependencies]
+tonic-build = { version = "0.12", default-features = false, features = ["prost", "transport"] }
+
+[dependencies]
+biased-nonces-schemas = { path = "../../schemas/gen/rust" }
+prost = "0.13"
+
+extractor-common = { path = "../common", features = ["reorg", "metrics", "pot-sink", "atomic"] }
+
+extractor-ratelimit = { path = "../rate-limit", features = ["shared", "async"] }
+
+clap = { version = "4", features = ["derive", "env"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "sync", "time", "net", "io-util"] }
+
+anyhow = "1"
+thiserror = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+prometheus = "0.13"
+
+hex = "0.4"
+
+alloy-primitives = { version = "0.8", features = ["serde", "rand"] }
+alloy-consensus = { version = "0.8", features = ["serde", "k256"] }
+alloy-eips = { version = "0.8" }
+alloy-rlp = "0.3"
+alloy-rpc-types-eth = { version = "0.8", features = ["serde"] }
+
+k256 = { version = "0.13", features = ["ecdsa", "arithmetic"] }
+sha3 = "0.10"
+
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "gzip"] }
+
+tonic = { version = "0.12", default-features = false, features = ["prost", "transport", "codegen"] }
+tokio-stream = "0.1"
+futures-core = "0.3"
+
+futures = { version = "0.3", default-features = false, features = ["std"] }
+
+rayon = "1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+sha2 = "0.10"

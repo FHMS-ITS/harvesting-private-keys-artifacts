@@ -1,0 +1,47 @@
+[package]
+name = "cardano-extractor"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "cardano-extractor"
+path = "src/main.rs"
+
+[[bin]]
+name = "cardano-ae-replay"
+path = "src/bin/cardano-ae-replay.rs"
+
+[lib]
+name = "cardano_extractor"
+path = "src/lib.rs"
+
+[dependencies]
+biased-nonces-schemas = { path = "../../schemas/gen/rust" }
+
+extractor-common = { path = "../common", features = ["metrics", "pot-sink", "eddsa", "keycount", "bundle", "heartbeat", "watermark", "progress", "submit-sink"] }
+
+extractor-ratelimit = { path = "../rate-limit", features = ["shared"] }
+
+clap = { version = "4", features = ["derive", "env"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util"] }
+
+anyhow = "1"
+thiserror = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+prometheus = "0.13"
+
+hex = "0.4"
+
+pallas = "1.1.1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+rand = "0.8"
+base64 = "0.22"

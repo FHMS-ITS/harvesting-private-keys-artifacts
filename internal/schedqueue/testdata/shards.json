@@ -1,0 +1,22 @@
+{
+  "_comment": "Cross-language golden vector for queue sharding. Loaded by BOTH the Go schedqueue tests and the Rust worker's shard_queue/parse_shards tests so the two implementations can never drift. Edit here, both suites re-verify.",
+  "names": [
+    { "base": "attack.scheduled", "shard": 0, "name": "attack.scheduled" },
+    { "base": "attack.scheduled", "shard": 1, "name": "attack.scheduled.1" },
+    { "base": "attack.scheduled", "shard": 3, "name": "attack.scheduled.3" },
+    { "base": "attack.scheduled", "shard": 15, "name": "attack.scheduled.15" },
+    { "base": "attack.result", "shard": 0, "name": "attack.result" },
+    { "base": "attack.result", "shard": 2, "name": "attack.result.2" },
+    { "base": "attack.result", "shard": 7, "name": "attack.result.7" }
+  ],
+  "parse": [
+    { "raw": "1", "present": true, "ok": true, "value": 1 },
+    { "raw": "4", "present": true, "ok": true, "value": 4 },
+    { "raw": "", "present": false, "ok": true, "value": 1 },
+    { "raw": "", "present": true, "ok": false },
+    { "raw": "0", "present": true, "ok": false },
+    { "raw": "-1", "present": true, "ok": false },
+    { "raw": "x", "present": true, "ok": false },
+    { "raw": "5000", "present": true, "ok": false }
+  ]
+}

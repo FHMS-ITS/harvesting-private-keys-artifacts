@@ -1,0 +1,29 @@
+name: solana-extractor
+
+services:
+  solana-extractor:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile.solana-extractor
+      args:
+        SOLANA_UID: "${SOLANA_UID:-1000}"
+        SOLANA_GID: "${SOLANA_GID:-1000}"
+    restart: unless-stopped
+    environment:
+      BN_API_URL: "http://bn-api:50051"
+      BN_EXTRACTOR_STATE_DIR: /state
+      BN_METRICS_ADDR: "0.0.0.0:9100"
+      RUST_LOG: "info"
+    command: ["run", "--scratch-dir=/scratch", "--faithful-cli=/usr/local/bin/faithful-cli", "--extractor=/usr/local/bin/solana-extractor", "--max-sigs-per-key", "1000", "--submit-concurrency", "4"]
+    ports:
+      - "127.0.0.1:${SOLANA_METRICS_HOST_PORT:-19104}:9100"
+    volumes:
+      - "${SOLANA_SCRATCH_DIR:?set SOLANA_SCRATCH_DIR in .env — a big SSD dir for per-epoch CARs}:/scratch"
+      - "${SOLANA_STATE_DIR:?set SOLANA_STATE_DIR in .env — schedule.db + resume anchors}:/state"
+    networks:
+      - controller
+
+networks:
+  controller:
+    external: true
+    name: ${CONTROLLER_NETWORK:?set CONTROLLER_NETWORK in .env — the controller stack's docker network (find it with `docker network ls`)}

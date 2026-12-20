@@ -1,0 +1,5 @@
+ARG BN_IMAGE
+FROM ${BN_IMAGE:?}
+COPY config/attack-params.json /etc/bn/attack-params.json
+COPY internal/verify/corpus/testdata/synth/ /opt/bn-ae/corpus/synth/
+COPY internal/verify/corpus/testdata/config-mode.manifest.json /opt/bn-ae/corpus/

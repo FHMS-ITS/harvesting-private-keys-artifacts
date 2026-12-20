@@ -1,0 +1,30 @@
+name: gnosis-extractor
+
+services:
+  gnosis-extractor:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile.ethereum-extractor
+    restart: unless-stopped
+    environment:
+      BN_EXTRACTOR_CHAIN: "gnosis"
+      BN_EXTRACTOR_RPC_URL: "${GNOSIS_RPC_URL:-http://erigon:8545}"
+      BN_API_URL: "http://bn-api:50051"
+      BN_EXTRACTOR_STATE_DIR: /var/lib/bn/gnosis-extractor-state
+      BN_METRICS_ADDR: "0.0.0.0:9100"
+      RUST_LOG: "info"
+    ports:
+      - "127.0.0.1:${GNOSIS_METRICS_HOST_PORT:-19102}:9100"
+    volumes:
+      - "${GNOSIS_STATE_DIR:?set GNOSIS_STATE_DIR in .env}:/var/lib/bn/gnosis-extractor-state"
+    networks:
+      - controller
+      - erigon-gnosis
+
+networks:
+  controller:
+    external: true
+    name: ${CONTROLLER_NETWORK:?set CONTROLLER_NETWORK in .env — the controller stack's docker network (find it with `docker network ls`)}
+  erigon-gnosis:
+    external: true
+    name: ${GNOSIS_NODE_NETWORK:-erigon-gnosis_default}

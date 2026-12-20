@@ -1,0 +1,47 @@
+# syntax=docker/dockerfile:1.7
+
+FROM rust:1.96-bookworm AS builder
+WORKDIR /src
+
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update && \
+    apt-get install -y --no-install-recommends curl ca-certificates
+
+ARG PIXI_VERSION=0.86.0
+ARG PIXI_SHA256=7aed9ee27a0570cd53b7d59d213a303fbe0a61b879928393ce394951bae4b1c7
+RUN curl -fsSL -o /usr/local/bin/pixi \
+      "https://github.com/prefix-dev/pixi/releases/download/v${PIXI_VERSION}/pixi-x86_64-unknown-linux-musl" && \
+    echo "${PIXI_SHA256}  /usr/local/bin/pixi" | sha256sum -c - && \
+    chmod +x /usr/local/bin/pixi
+
+COPY pyproject.toml pixi.lock ./
+RUN --mount=type=cache,target=/root/.cache/rattler \
+    pixi install --locked -e worker-build
+
+COPY rust/ ./rust/
+COPY schemas/gen/rust/ ./schemas/gen/rust/
+
+ARG BN_BUILD_REVISION=""
+ENV BN_BUILD_REVISION=${BN_BUILD_REVISION}
+RUN --mount=type=cache,target=/root/.cargo/registry \
+    --mount=type=cache,target=/src/rust/target \
+    pixi run -e worker-build cargo build --release --manifest-path rust/Cargo.toml --bin attack-worker && \
+    mkdir -p /out/lib /out/fplll-strategies && \
+    cp rust/target/release/attack-worker /out/attack-worker && \
+    cp -L .pixi/envs/worker-build/lib/*.so* /out/lib/ && \
+    cp -L "$(find rust/target/release -name 'libflatter.so' -path '*/out/lib/*' | head -1)" /out/lib/ && \
+    cp .pixi/envs/worker-build/share/fplll/strategies/default.json /out/fplll-strategies/default.json
+
+FROM debian:12-slim
+RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin attack
+COPY --from=builder /out/lib/ /opt/bn-libs/
+COPY --from=builder /out/attack-worker /usr/local/bin/attack-worker
+ENV LD_LIBRARY_PATH=/opt/bn-libs
+COPY --from=builder /out/fplll-strategies/ /opt/bn-libs/fplll-strategies/
+ENV BN_FPLLL_STRATEGY=/opt/bn-libs/fplll-strategies/default.json
+ENV OMP_NUM_THREADS=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    ASYNC_GLOBAL_EXECUTOR_THREADS=1
+USER attack
+ENTRYPOINT ["/usr/local/bin/attack-worker"]

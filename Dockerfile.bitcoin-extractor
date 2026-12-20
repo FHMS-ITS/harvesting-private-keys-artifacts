@@ -1,0 +1,26 @@
+# syntax=docker/dockerfile:1.7
+
+FROM rust:1.96-bookworm AS builder
+WORKDIR /src
+
+COPY extractors/bitcoin/Cargo.toml extractors/bitcoin/build.rs ./extractors/bitcoin/
+COPY extractors/bitcoin/src/ ./extractors/bitcoin/src/
+COPY extractors/rate-limit/Cargo.toml extractors/rate-limit/lease.lua ./extractors/rate-limit/
+COPY extractors/rate-limit/src/ ./extractors/rate-limit/src/
+COPY extractors/common/Cargo.toml extractors/common/build.rs ./extractors/common/
+COPY extractors/common/src/ ./extractors/common/src/
+COPY schemas/biased_nonces/ ./schemas/biased_nonces/
+
+RUN --mount=type=cache,target=/root/.cargo/registry \
+    --mount=type=cache,target=/src/extractors/bitcoin/target \
+    cargo build --release --manifest-path extractors/bitcoin/Cargo.toml && \
+    mkdir -p /out && \
+    cp extractors/bitcoin/target/release/bitcoin_sig_extract /out/bitcoin_sig_extract
+
+FROM debian:12-slim
+RUN useradd --system --uid 10004 --no-create-home --shell /usr/sbin/nologin bitcoin
+COPY --from=builder /out/bitcoin_sig_extract /usr/local/bin/bitcoin_sig_extract
+RUN mkdir -p /var/lib/bn/bitcoin-extractor-state && \
+    chown bitcoin /var/lib/bn/bitcoin-extractor-state
+USER bitcoin
+ENTRYPOINT ["/usr/local/bin/bitcoin_sig_extract"]

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Stats{% endblock %}
+
+{% set titles = {'class': 'recovery cause', 'bias_class': 'bias class', 'curve': 'curve', 'algo': 'algorithm'} %}
+
+{% block content %}
+<h1>Population breakdown</h1>
+{% for dim, rows in dims.items() %}
+<section class="statblock">
+  <h2>by {{ titles[dim] }}</h2>
+  {% if rows %}
+  <table class="stats">
+    {% for row in rows %}
+      {% if dim == 'class' %}{% set label = cause_name(row['value']) %}
+      {% elif dim == 'algo' %}{% set label = algo_name(row['value']) %}
+      {% else %}{% set label = row['value'] %}{% endif %}
+      <tr>
+        <td class="statlabel">{{ label }}</td>
+        <td class="num">{{ row['n'] }}</td>
+        <td class="barcell"><span class="bar" style="width: {{ (100 * row['n'] // maxima[dim]) if maxima[dim] else 0 }}%"></span></td>
+      </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">nothing to show</p>{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

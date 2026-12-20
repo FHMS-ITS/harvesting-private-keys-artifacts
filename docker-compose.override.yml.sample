@@ -1,0 +1,4 @@
+volumes:
+  pg_internal:
+    external: true
+    name: REPLACE_WITH_EXISTING_VOLUME_NAME

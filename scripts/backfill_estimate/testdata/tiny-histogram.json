@@ -1,0 +1,15 @@
+{
+  "schema": "bn.backfill.histogram/v1",
+  "file": "/tmp/tiny.msgpack",
+  "file_size_bytes": 0,
+  "curve": "SECP256K1",
+  "algo": "ECDSA",
+  "normalized": false,
+  "scanned_at": "2026-06-09T00:00:00Z",
+  "pubkeys": 15,
+  "signatures": 35,
+  "max_signature_count": 3,
+  "elapsed_sec": 0.0,
+  "truncated": false,
+  "hist": { "2": 10, "3": 5 }
+}

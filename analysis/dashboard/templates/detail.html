@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Key detail{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('index') }}">← all keys</a></p>
+
+<h2>Recovered key</h2>
+<table class="kv">
+  <tr><th>pubkey</th><td>{{ m.hexcell(scope['pubkey']) }}</td></tr>
+  <tr><th>source</th><td>{{ scope['source'] }}</td></tr>
+  <tr><th>curve</th><td>{{ scope['curve'] }}</td></tr>
+  <tr><th>algo</th><td>{{ algo_name(scope['algo']) }}</td></tr>
+  <tr><th>recovered private key</th><td>{{ m.hexcell(scope['recovered_private_key'], secret=true) }}</td></tr>
+  <tr><th>signatures</th><td>{{ scope['signature_count'] }}</td></tr>
+  <tr><th>reuse</th><td>{% if scope['exhibits_reuse'] %}<span class="badge badge-reuse">reuse</span> (r {{ scope['reuse_r'] | truncate_hex }}){% else %}<span class="muted">no</span>{% endif %}</td></tr>
+</table>
+
+<h2>Findings</h2>
+{% for f in findings %}
+<div class="finding">
+  {{ m.cause(f['class']) }} {{ m.bias(f['bias_class']) }}
+  {% if f['needs_review'] %}<span class="badge badge-review">needs review</span>{% endif %}
+  <table class="kv">
+    {% if f['bias_size'] is not none %}<tr><th>bias size</th><td>{{ f['bias_size'] }} bits</td></tr>{% endif %}
+    {% if f['position'] %}<tr><th>position</th><td>{% if f['position'] == 'offset' %}offset {{ f['bias_offset'] }}{% else %}{{ f['position'] }}{% endif %}</td></tr>{% endif %}
+    {% if f['window_offset'] is not none %}<tr><th>window offset</th><td>{{ f['window_offset'] }}</td></tr>{% endif %}
+    {% if f['shared_pattern'] %}<tr><th>shared pattern</th><td>{{ m.hexcell(f['shared_pattern'], secret=true) }}</td></tr>{% endif %}
+    {% if f['review_reason'] %}<tr><th>review reason</th><td>{{ f['review_reason'] }}</td></tr>{% endif %}
+  </table>
+</div>
+{% endfor %}
+
+<h2>Signatures <span class="muted">({{ sig_total }})</span></h2>
+<div class="scroll">
+<table>
+  <thead><tr>
+    <th>#</th><th>r</th><th>s</th><th>msg_hash</th><th>nonce</th>
+    {% for f in findings %}<th>{{ f['bias_class'] }}</th>{% endfor %}
+    <th>correlation leads</th>
+  </tr></thead>
+  <tbody>
+  {% for sv in sig_view %}
+    <tr>
+      <td class="num">{{ sv.sig['ordinal'] }}</td>
+      <td>{{ m.hexcell(sv.sig['r']) }}</td>
+      <td>{{ m.hexcell(sv.sig['s']) }}</td>
+      <td>{{ m.hexcell(sv.sig['msg_hash']) }}</td>
+      <td>{{ m.hexcell(sv.sig['nonce'], secret=true) }}</td>
+      {% for cell in sv.cells %}
+        <td>{% if cell %}{{ 'biased' if cell['biased'] else 'unbiased' }} · {{ cell['orientation'] }}{% else %}<span class="muted">—</span>{% endif %}</td>
+      {% endfor %}
+      <td class="leads">{% for l in sv.leads %}<span class="lead" title="{{ l['target_input'] or 'rfc6979' }} · {{ 'n−k' if l['flipped'] else 'k' }}">{{ l['target'] }}<sup>{{ l['length_bits'] }}</sup></span> {% else %}<span class="muted">—</span>{% endfor %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<nav class="pager">
+  {% if sig_page > 0 %}<a href="{{ url_with(spage=sig_page-1) }}">← prev</a>{% else %}<span class="muted">← prev</span>{% endif %}
+  <span>signatures page {{ sig_page + 1 }} of {{ sig_pages }}</span>
+  {% if sig_page + 1 < sig_pages %}<a href="{{ url_with(spage=sig_page+1) }}">next →</a>{% else %}<span class="muted">next →</span>{% endif %}
+</nav>
+{% endblock %}

@@ -1,0 +1,16 @@
+{
+  "_comment": "Known / suspicious nonce values + patterns for the fingerprint value catalog (analysis/fingerprint/catalog.py). Add a constant or pattern here to have it recognised — no code change. A 'constant' hits if ANY of a key's nonces equals it (in either ±k orientation); a 'pattern' hits only if it holds for ALL of a key's biased nonces (so a single stray nonce cannot spuriously split a group). 'expr' constants are resolved per curve order n.",
+  "constants": [
+    {"name": "half-order", "expr": "(n-1)/2", "note": "(n-1)/2, the most reused Bitcoin nonce (Breitner-Heninger)"},
+    {"name": "one", "value": "0x1"},
+    {"name": "four", "value": "0x4"},
+    {"name": "leet-1337", "value": "1337"},
+    {"name": "one-through-nine", "value": "123456789"},
+    {"name": "hex-ramp", "value": "0x123456789abcdef"},
+    {"name": "php-gmp-sample", "value": "0xffffdebacdfedf7200", "note": "sample from the PHP GMP docs"}
+  ],
+  "patterns": [
+    {"name": "repeated-byte", "rule": "repeated_byte", "note": "0x1010..10, 0x5555..55, etc."},
+    {"name": "small-counter", "rule": "below_bits", "bits": 32, "note": "counter / clock / uninitialised memory"}
+  ]
+}

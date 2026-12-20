@@ -1,0 +1,38 @@
+name: bitcoin-extractor
+
+services:
+  bitcoin-extractor:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile.bitcoin-extractor
+    restart: unless-stopped
+    command:
+      - "--source"
+      - "bitcoin"
+      - "--rpc-url"
+      - "${BITCOIN_RPC_URL:?set BITCOIN_RPC_URL in .env, e.g. http://user:pass@bitcoind:8332}"
+      - "--grpc-endpoint"
+      - "http://bn-api:50051"
+      - "--metrics-addr"
+      - "0.0.0.0:9100"
+      - "--output-dir"
+      - "/var/lib/bn/bitcoin-extractor-state"
+      - "--resume"
+      - "auto"
+    environment:
+      RUST_LOG: "info"
+    ports:
+      - "127.0.0.1:${BITCOIN_METRICS_HOST_PORT:-19103}:9100"
+    volumes:
+      - "${BITCOIN_STATE_DIR:?set BITCOIN_STATE_DIR in .env}:/var/lib/bn/bitcoin-extractor-state"
+    networks:
+      - controller
+      - bitcoin
+
+networks:
+  controller:
+    external: true
+    name: ${CONTROLLER_NETWORK:?set CONTROLLER_NETWORK in .env — the controller stack's docker network (find it with `docker network ls`)}
+  bitcoin:
+    external: true
+    name: ${BITCOIN_NODE_NETWORK:-bitcoin_default}

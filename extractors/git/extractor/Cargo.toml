@@ -1,0 +1,52 @@
+[package]
+name = "git-extractor"
+version = "0.1.0"
+edition = "2021"
+publish = false
+build = "build.rs"
+
+[[bin]]
+name = "git-extractor"
+path = "src/main.rs"
+
+[lib]
+name = "git_extractor"
+path = "src/lib.rs"
+
+[build-dependencies]
+tonic-build = { version = "0.12", default-features = false, features = ["prost", "transport"] }
+
+[dependencies]
+biased-nonces-schemas = { path = "../../../schemas/gen/rust" }
+prost = "0.13"
+
+curve-ops = { path = "../../../rust/crates/curve-ops" }
+num-bigint = "0.4"
+
+clap = { version = "4", features = ["derive", "env"] }
+
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "time"] }
+tonic = { version = "0.12", default-features = false, features = ["prost", "transport", "codegen"] }
+tokio-postgres = "0.7"
+
+anyhow = "1"
+thiserror = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+base64 = "0.22"
+
+sha1 = "0.10"
+sha2 = "0.10"
+
+der = { version = "0.7", features = ["alloc", "oid"] }
+const-oid = "0.9"
+x509-cert = "0.2"
+cms = "0.2"
+spki = "0.7"
+
+ureq = { version = "2", default-features = false, features = ["tls"] }
+
+[dev-dependencies]
+hex = "0.4"
+openssl = "0.10"

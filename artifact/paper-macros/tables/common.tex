@@ -1,0 +1,14 @@
+\newsavebox{\markfullbox}\newsavebox{\markhalfbox}\newsavebox{\markemptybox}
+\sbox{\markfullbox}{\tikz[baseline=-0.5ex]{\fill (0,0) circle (0.42ex);}}
+\sbox{\markemptybox}{\tikz[baseline=-0.5ex]{\draw[line width=0.4pt] (0,0) circle (0.42ex);}}
+\sbox{\markhalfbox}{\tikz[baseline=-0.5ex]{\fill (0,0.42ex) arc (90:270:0.42ex) -- cycle;
+    \draw[line width=0.4pt] (0,0) circle (0.42ex);}}
+\DeclareRobustCommand{\markfull}{\usebox{\markfullbox}}
+\DeclareRobustCommand{\markempty}{\usebox{\markemptybox}}
+\DeclareRobustCommand{\markhalf}{\usebox{\markhalfbox}}
+\providecommand{\markunk}{\prelimnumber{?}}
+\providecommand{\ch}[1]{\multicolumn{1}{c}{\rotatebox[origin=l]{90}{#1}}}
+\providecommand{\chr}[1]{\multicolumn{1}{r}{\rotatebox[origin=l]{90}{#1}}}
+\providecommand{\nocover}{---}
+\providecommand{\artyes}{\ding{51}}
+\providecommand{\artno}{\ding{55}}

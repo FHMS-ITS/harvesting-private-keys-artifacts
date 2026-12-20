@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Recovered keys{% endblock %} · bn dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav">
+      <a href="{{ url_for('index') }}">Keys</a>
+      <a href="{{ url_for('stats') }}">Stats</a>
+      <a href="{{ url_for('sql_console') }}">SQL</a>
+    </nav>
+    {% if meta %}
+    <span class="banner" title="run `pixi run analyze` to rebuild">
+      built {{ meta['built_at'] }} · {{ meta['key_count'] }} keys · floor {{ meta['floor_bits'] }} bits
+    </span>
+    {% endif %}
+    {% if not correlations_loaded %}
+    <span class="banner banner-warn" title="restart the dashboard with --correlations to populate the correlation views">
+      correlations not loaded
+    </span>
+    {% endif %}
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='copy.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='expand.js') }}" defer></script>
+</body>
+</html>

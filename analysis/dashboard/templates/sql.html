@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}SQL console{% endblock %}
+
+{% block content %}
+<h1>Read-only SQL console</h1>
+<p class="muted">SELECT / WITH only — every write, DDL, PRAGMA and ATTACH is denied. Results are
+  capped at {{ row_cap }} rows.</p>
+
+<details class="schema-box"{% if not result and not error %} open{% endif %}>
+  <summary>schema ({{ schema | length }} tables)</summary>
+  {% for create in schema %}<pre class="schema-sql">{{ create }}</pre>{% endfor %}
+</details>
+
+<form class="sql-form" method="get" action="{{ url_for('sql_console') }}">
+  <textarea name="q" rows="5" placeholder="SELECT ... FROM key_scope ..." spellcheck="false">{{ query }}</textarea>
+  <div class="filter-actions">
+    <button type="submit">Run</button>
+    <a class="clear" href="{{ url_for('sql_console') }}">clear</a>
+  </div>
+</form>
+
+{% if error %}
+<p class="error sql-error">{{ error }}</p>
+{% elif result is not none %}
+<p class="count">{{ result.rows | length }} row{{ '' if result.rows | length == 1 else 's' }}{% if result.truncated %} · truncated at {{ row_cap }}{% endif %}</p>
+<div class="scroll">
+<table class="sql-result">
+  <thead><tr>{% for col in result.columns %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in result.rows %}
+    <tr>{% for cell in row %}<td class="mono">{{ '—' if cell is none else cell }}</td>{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

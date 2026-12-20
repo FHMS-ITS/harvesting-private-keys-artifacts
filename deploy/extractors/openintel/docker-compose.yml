@@ -1,0 +1,32 @@
+name: openintel-extractor
+
+services:
+  openintel-extractor:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile.openintel-extractor
+    restart: on-failure:5
+    command:
+      - "run"
+      - "--data-dir"
+      - "/mirror"
+      - "--state-dir"
+      - "/state"
+      - "--api-addr"
+      - "bn-api:50051"
+      - "-j"
+      - "${OPENINTEL_PARALLELISM:?set OPENINTEL_PARALLELISM in .env (2TB box → e.g. 16-32)}"
+      - "--metrics-addr"
+      - "0.0.0.0:9100"
+    ports:
+      - "127.0.0.1:${OPENINTEL_METRICS_HOST_PORT:-19105}:9100"
+    volumes:
+      - "${OPENINTEL_MIRROR_DIR:?set OPENINTEL_MIRROR_DIR in .env, e.g. /srv/biased-nonces/openintel}:/mirror:ro"
+      - "${OPENINTEL_STATE_DIR:?set OPENINTEL_STATE_DIR in .env}:/state"
+    networks:
+      - controller
+
+networks:
+  controller:
+    external: true
+    name: ${CONTROLLER_NETWORK:?set CONTROLLER_NETWORK in .env — the controller stack's docker network (find it with `docker network ls`)}

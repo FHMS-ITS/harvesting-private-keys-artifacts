@@ -1,0 +1,36 @@
+-- +goose Up
+CREATE TABLE bn.analysis_correlation (
+    key_id             BIGINT      NOT NULL,
+    r                  BYTEA       NOT NULL,
+    msg_hash           BYTEA       NOT NULL,
+    target             TEXT        NOT NULL,
+    target_input       TEXT,
+    flipped            BOOLEAN     NOT NULL,
+    nonce_offset_bits  INT         NOT NULL,
+    target_offset_bits INT         NOT NULL,
+    length_bits        INT         NOT NULL,
+    computed_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT analysis_correlation_identity
+        UNIQUE (key_id, r, msg_hash, target, target_input, flipped),
+    CONSTRAINT analysis_correlation_nonce_fk
+        FOREIGN KEY (key_id, r, msg_hash)
+        REFERENCES bn.analysis_nonce (key_id, r, msg_hash)
+        ON DELETE CASCADE,
+    CONSTRAINT analysis_correlation_len_chk  CHECK (length_bits > 0),
+    CONSTRAINT analysis_correlation_noff_chk CHECK (nonce_offset_bits >= 0),
+    CONSTRAINT analysis_correlation_toff_chk CHECK (target_offset_bits >= 0)
+);
+
+CREATE TABLE bn.analysis_correlation_key (
+    key_id      BIGINT      NOT NULL,
+    lead_count  INT         NOT NULL,
+    computed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (key_id),
+    CONSTRAINT analysis_correlation_key_pubkey_fk
+        FOREIGN KEY (key_id) REFERENCES bn.pubkeys (key_id) ON DELETE CASCADE,
+    CONSTRAINT analysis_correlation_key_count_chk CHECK (lead_count >= 0)
+);
+
+-- +goose Down
+DROP TABLE bn.analysis_correlation;
+DROP TABLE bn.analysis_correlation_key;

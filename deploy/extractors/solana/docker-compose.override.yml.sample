@@ -1,0 +1,10 @@
+services:
+  solana-extractor:
+    networks:
+      - shared-pot
+    environment:
+      BN_EXTRACTOR_SHARED_POT_URL: redis://shared-pot:6379
+networks:
+  shared-pot:
+    name: shared-pot
+    external: true

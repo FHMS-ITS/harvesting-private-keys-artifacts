@@ -1,0 +1,16 @@
+[package]
+name = "biased-nonces-schemas"
+version = "0.1.0"
+edition = "2021"
+description = "Generated prost bindings for biased_nonces.v1 protobuf schemas."
+publish = false
+
+# The crate root is the buf-generated module tree. buf regenerates src/ on
+# every `buf generate` (buf.gen.yaml clean: true), so nothing under src/ is
+# hand-edited; this Cargo.toml at the crate root survives the clean.
+[lib]
+name = "biased_nonces_schemas"
+path = "src/mod.rs"
+
+[dependencies]
+prost = "0.13"

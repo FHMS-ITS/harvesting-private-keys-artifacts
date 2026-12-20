@@ -1,0 +1,29 @@
+name: cardano-extractor
+
+services:
+  cardano-extractor:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile.cardano-extractor
+    restart: unless-stopped
+    environment:
+      BN_EXTRACTOR_CARDANO_NODE_ADDR: "${CARDANO_NODE_ADDR:-cardano-node:3001}"
+      BN_API_URL: "http://bn-api:50051"
+      BN_EXTRACTOR_STATE_DIR: /var/lib/bn/cardano-extractor-state
+      BN_METRICS_ADDR: "0.0.0.0:9100"
+      RUST_LOG: "info"
+    ports:
+      - "127.0.0.1:${CARDANO_METRICS_HOST_PORT:-19100}:9100"
+    volumes:
+      - "${CARDANO_STATE_DIR:?set CARDANO_STATE_DIR in .env}:/var/lib/bn/cardano-extractor-state"
+    networks:
+      - controller
+      - cardano
+
+networks:
+  controller:
+    external: true
+    name: ${CONTROLLER_NETWORK:?set CONTROLLER_NETWORK in .env — the controller stack's docker network (find it with `docker network ls`)}
+  cardano:
+    external: true
+    name: ${CARDANO_NODE_NETWORK:-cardano_default}

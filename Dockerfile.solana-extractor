@@ -1,0 +1,59 @@
+# syntax=docker/dockerfile:1.7
+
+ARG FAITHFUL_REF=ec48e6c12e7c1cb9e8b03fb1d045057d7bba7ba9
+
+FROM golang:1.26-bookworm AS faithful
+ARG FAITHFUL_REF
+WORKDIR /src
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=cache,target=/go/pkg/mod \
+    git clone https://github.com/rpcpool/yellowstone-faithful.git . && \
+    git checkout "${FAITHFUL_REF}" && \
+    make compile && \
+    mkdir -p /out && cp bin/faithful-cli /out/faithful-cli
+
+FROM rust:1.96-bookworm AS builder
+WORKDIR /src
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update && \
+    apt-get install -y --no-install-recommends protobuf-compiler
+COPY extractors/solana/Cargo.toml extractors/solana/build.rs ./extractors/solana/
+COPY extractors/solana/src/ ./extractors/solana/src/
+COPY extractors/solana/proto/ ./extractors/solana/proto/
+COPY extractors/rate-limit/Cargo.toml extractors/rate-limit/lease.lua ./extractors/rate-limit/
+COPY extractors/rate-limit/src/ ./extractors/rate-limit/src/
+COPY extractors/common/Cargo.toml extractors/common/build.rs ./extractors/common/
+COPY extractors/common/src/ ./extractors/common/src/
+COPY schemas/gen/rust/ ./schemas/gen/rust/
+COPY schemas/biased_nonces/ ./schemas/biased_nonces/
+RUN --mount=type=cache,target=/root/.cargo/registry \
+    --mount=type=cache,target=/src/extractors/solana/target \
+    cargo build --release --manifest-path extractors/solana/Cargo.toml && \
+    mkdir -p /out && \
+    cp extractors/solana/target/release/solana-extractor /out/solana-extractor
+
+FROM python:3.12-slim-bookworm
+ARG SOLANA_UID=1000
+ARG SOLANA_GID=1000
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update && \
+    apt-get install -y --no-install-recommends curl ca-certificates
+RUN groupadd --gid "${SOLANA_GID}" solana && \
+    useradd --uid "${SOLANA_UID}" --gid "${SOLANA_GID}" --no-create-home --shell /usr/sbin/nologin solana
+COPY --from=faithful /out/faithful-cli /usr/local/bin/faithful-cli
+COPY --from=builder /out/solana-extractor /usr/local/bin/solana-extractor
+COPY scripts/solana-ingest.py /usr/local/bin/solana-ingest.py
+RUN printf '#!/bin/sh\nexec /usr/local/bin/solana-ingest.py schedule-epochs "$@"\n' \
+      > /usr/local/bin/schedule-epochs && \
+    printf '#!/bin/sh\nexec /usr/local/bin/solana-ingest.py progress "$@"\n' \
+      > /usr/local/bin/progress && \
+    chmod +x /usr/local/bin/schedule-epochs /usr/local/bin/progress /usr/local/bin/solana-ingest.py
+RUN mkdir -p /scratch /state && chown solana:solana /scratch /state
+ENV HOME=/tmp
+USER solana
+ENTRYPOINT ["/usr/local/bin/solana-ingest.py"]
+CMD ["run", "--scratch-dir", "/scratch", \
+     "--faithful-cli", "/usr/local/bin/faithful-cli", \
+     "--extractor", "/usr/local/bin/solana-extractor"]

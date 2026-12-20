@@ -1,0 +1,53 @@
+name: shared-pot
+
+services:
+  shared-pot:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks: [shared-pot]
+
+  shared-pot-controller:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile.pot-controller
+    restart: unless-stopped
+    depends_on:
+      shared-pot:
+        condition: service_healthy
+    environment:
+      BN_POT_CONTROLLER_PROM_URL: ${BN_POT_CONTROLLER_PROM_URL:-http://prometheus-controller:9090}
+      BN_POT_CONTROLLER_RATE_FLOOR: ${BN_POT_CONTROLLER_RATE_FLOOR:?set the last-known-good drain / capacity floor (bundles/s)}
+      BN_POT_CONTROLLER_RATE_CEILING: ${BN_POT_CONTROLLER_RATE_CEILING:?set the emission ceiling — above capacity, under the broker watermark (bundles/s)}
+      BN_POT_CONTROLLER_Q_TARGET: ${BN_POT_CONTROLLER_Q_TARGET:?set the ready-depth setpoint (>= k*prefetch)}
+      BN_POT_CONTROLLER_Q_HIGHWATER: ${BN_POT_CONTROLLER_Q_HIGHWATER:?set the hard-cut ready depth (well below the 50 GiB cap)}
+      BN_POT_CONTROLLER_REDIS_URL: ${BN_POT_CONTROLLER_REDIS_URL:-redis://shared-pot:6379}
+      BN_POT_CONTROLLER_START_RATE: ${BN_POT_CONTROLLER_START_RATE:-}
+      BN_POT_CONTROLLER_PREFETCH: ${BN_POT_CONTROLLER_PREFETCH:-}
+      BN_POT_CONTROLLER_RATE_MIN: ${BN_POT_CONTROLLER_RATE_MIN:-}
+      BN_POT_CONTROLLER_KP: ${BN_POT_CONTROLLER_KP:-}
+      BN_POT_CONTROLLER_KD: ${BN_POT_CONTROLLER_KD:-}
+      BN_POT_CONTROLLER_HIGHWATER_CUT: ${BN_POT_CONTROLLER_HIGHWATER_CUT:-}
+      BN_POT_CONTROLLER_BURST_SECONDS: ${BN_POT_CONTROLLER_BURST_SECONDS:-}
+      BN_POT_CONTROLLER_T_CTRL: ${BN_POT_CONTROLLER_T_CTRL:-}
+      BN_POT_CONTROLLER_TAU_DRAIN: ${BN_POT_CONTROLLER_TAU_DRAIN:-}
+      BN_POT_CONTROLLER_TAU_READY: ${BN_POT_CONTROLLER_TAU_READY:-}
+      BN_POT_CONTROLLER_TAU_CAP_UP: ${BN_POT_CONTROLLER_TAU_CAP_UP:-}
+      BN_POT_CONTROLLER_TAU_CAP_DOWN: ${BN_POT_CONTROLLER_TAU_CAP_DOWN:-}
+      BN_POT_CONTROLLER_CEILING_PINNED_TICKS: ${BN_POT_CONTROLLER_CEILING_PINNED_TICKS:-}
+      BN_POT_CONTROLLER_PROM_RANGE: ${BN_POT_CONTROLLER_PROM_RANGE:-}
+      BN_POT_CONTROLLER_IO_TIMEOUT: ${BN_POT_CONTROLLER_IO_TIMEOUT:-}
+      BN_POT_CONTROLLER_METRICS_ADDR: "0.0.0.0:9110"
+    networks: [shared-pot, controller-net]
+
+networks:
+  shared-pot:
+    name: shared-pot
+  controller-net:
+    name: ${CONTROLLER_NETWORK:?set CONTROLLER_NETWORK in .env — the controller stack's docker network (find it with `docker network ls`)}
+    external: true

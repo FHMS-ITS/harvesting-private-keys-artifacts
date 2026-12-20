@@ -1,0 +1,32 @@
+# syntax=docker/dockerfile:1.7
+
+FROM rust:1.96-bookworm AS builder
+WORKDIR /src
+
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update && \
+    apt-get install -y --no-install-recommends protobuf-compiler
+
+COPY extractors/cardano/Cargo.toml ./extractors/cardano/
+COPY extractors/cardano/src/ ./extractors/cardano/src/
+COPY extractors/rate-limit/Cargo.toml extractors/rate-limit/lease.lua ./extractors/rate-limit/
+COPY extractors/rate-limit/src/ ./extractors/rate-limit/src/
+COPY extractors/common/Cargo.toml extractors/common/build.rs ./extractors/common/
+COPY extractors/common/src/ ./extractors/common/src/
+COPY schemas/gen/rust/ ./schemas/gen/rust/
+COPY schemas/biased_nonces/ ./schemas/biased_nonces/
+
+RUN --mount=type=cache,target=/root/.cargo/registry \
+    --mount=type=cache,target=/src/extractors/cardano/target \
+    cargo build --release --manifest-path extractors/cardano/Cargo.toml && \
+    mkdir -p /out && \
+    cp extractors/cardano/target/release/cardano-extractor /out/cardano-extractor
+
+FROM debian:12-slim
+RUN useradd --system --uid 10002 --no-create-home --shell /usr/sbin/nologin cardano
+COPY --from=builder /out/cardano-extractor /usr/local/bin/cardano-extractor
+RUN mkdir -p /var/lib/bn/cardano-extractor-state && \
+    chown cardano /var/lib/bn/cardano-extractor-state
+USER cardano
+ENTRYPOINT ["/usr/local/bin/cardano-extractor"]

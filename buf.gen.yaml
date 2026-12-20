@@ -1,0 +1,17 @@
+version: v2
+clean: true
+plugins:
+  - remote: buf.build/protocolbuffers/go
+    out: schemas/gen/go
+    opt: paths=source_relative
+  - remote: buf.build/grpc/go
+    out: schemas/gen/go
+    opt: paths=source_relative
+  - remote: buf.build/community/neoeinstein-prost
+    out: schemas/gen/rust/src
+    opt:
+      - bytes=.
+  - remote: buf.build/community/neoeinstein-prost-crate
+    out: schemas/gen/rust/src
+    opt:
+      - no_features

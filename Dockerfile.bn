@@ -1,0 +1,47 @@
+# syntax=docker/dockerfile:1.7
+
+FROM mambaorg/micromamba:2-debian12 AS rocksdb
+USER root
+RUN micromamba create -y -p /opt/rocksdb -c conda-forge "rocksdb>=10,<11" zlib \
+    && micromamba clean --all --yes
+
+FROM golang:1.26-bookworm AS builder
+WORKDIR /src
+COPY --from=rocksdb /opt/rocksdb /opt/rocksdb
+
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=cache,target=/go/pkg/mod \
+    go mod download
+
+COPY cmd/ ./cmd/
+COPY internal/ ./internal/
+COPY schemas/gen/go/ ./schemas/gen/go/
+COPY deploy/migrations/ ./deploy/migrations/
+
+ARG BN_BUILD_REVISION=""
+ENV CGO_CFLAGS="-I/opt/rocksdb/include"
+ENV CGO_LDFLAGS="-L/opt/rocksdb/lib -Wl,-rpath,/opt/rocksdb/lib"
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=cache,target=/go/pkg/mod \
+    CGO_ENABLED=1 GOOS=linux \
+    go build -trimpath \
+      -ldflags="-s -w -X main.version=${BN_BUILD_REVISION}" \
+      -o /out/bn ./cmd/bn
+
+RUN mkdir -p /out/lib \
+    && ldd /out/bn | awk '/=> \/opt\/rocksdb/ {print $3}' | sort -u > /tmp/libs \
+    && test -s /tmp/libs \
+    && xargs -a /tmp/libs -I{} cp -L {} /out/lib/
+
+RUN test -e /out/lib/libjemalloc.so.2 \
+    || { echo "librocksdb no longer pulls libjemalloc; drop the LD_PRELOAD below" >&2; exit 1; }
+
+FROM gcr.io/distroless/cc-debian12:nonroot
+COPY --from=builder /out/lib /opt/rocksdb/lib
+COPY --from=builder /out/bn /usr/local/bin/bn
+
+ENV LD_PRELOAD=/opt/rocksdb/lib/libjemalloc.so.2
+
+USER nonroot:nonroot
+ENTRYPOINT ["/usr/local/bin/bn"]

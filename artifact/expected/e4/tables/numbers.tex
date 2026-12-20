@@ -1,0 +1,564 @@
+% Generated: 2026-12-14 12:00
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% General %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Recovery totals — distinct pubkeys, by algorithm and by attack
+\newcommand{\totalrecovered}{153} % distinct pubkeys recovered, all sources and algorithms
+\newcommand{\ecdsarecovered}{109} % recovered ECDSA keys
+\newcommand{\schnorrrecovered}{18} % recovered Schnorr keys
+\newcommand{\eddsarecovered}{26} % recovered EdDSA keys
+\newcommand{\hnprecovered}{67} % recovered via the HNP lattice (prefix/suffix/offset bias)
+\newcommand{\reuserecovered}{36} % recovered via nonce reuse: intra-key (NR) + cross-key shared nonce (SN)
+\newcommand{\intrakeyreuserecovered}{12} % recovered via intra-key nonce reuse (NR column); distinct pubkeys
+\newcommand{\crosskeyreuserecovered}{24} % recovered via a cross-key shared nonce (SN column); distinct pubkeys
+\newcommand{\singlesigrecovered}{50} % any single-signature break (k=d/h/Qx/Qy or small nonce); distinct pubkeys
+\newcommand{\knownnoncerecovered}{38} % recovered via a known-value nonce (k=d/h/Qx/Qy); distinct pubkeys
+\newcommand{\keqdrecovered}{10} % known-value subset: nonce k = private key d
+\newcommand{\keqhrecovered}{8} % known-value subset: nonce k = message hash
+\newcommand{\keqqxrecovered}{10} % known-value subset: nonce k = public-key x-coordinate
+\newcommand{\keqqyrecovered}{10} % known-value subset: nonce k = public-key y-coordinate
+\newcommand{\smallnoncerecovered}{12} % recovered via a small brute-forceable nonce
+\newcommand{\smallprivatekeyrecovered}{0} % recovered via a small private key (pubkey Bloom probe)
+\newcommand{\ehnprecovered}{14} % recovered via extended HNP (offset position); a subset of hnprecovered
+\newcommand{\windowsrecovered}{0} % verified scanning-window-only recoveries (provenance metric 1b); distinct pubkeys
+\newcommand{\zeroprefixrecovered}{16} % recovered via a zero prefix nonce bias (HNP); distinct pubkeys
+\newcommand{\zerosuffixrecovered}{12} % recovered via a zero suffix nonce bias (HNP); distinct pubkeys
+\newcommand{\commonprefixrecovered}{13} % recovered via a common prefix nonce bias (HNP); distinct pubkeys
+\newcommand{\commonsuffixrecovered}{12} % recovered via a common suffix nonce bias (HNP); distinct pubkeys
+\newcommand{\zerooffsetrecovered}{7} % recovered via a zero offset nonce bias (HNP); distinct pubkeys
+\newcommand{\commonoffsetrecovered}{7} % recovered via a common offset nonce bias (HNP); distinct pubkeys
+
+% Corpus size — key counts (per-(pubkey,source); matches sources.tex # Keys)
+\newcommand{\totalkeys}{154} % total keys, all sources (per-(pubkey,source); not distinct-pubkey)
+\newcommand{\totalecdsakeys}{110} % ECDSA keys in the corpus
+\newcommand{\totalschnorrkeys}{18} % Schnorr keys in the corpus
+\newcommand{\totaleddsakeys}{26} % EdDSA keys in the corpus
+\newcommand{\totaltwosigkeys}{80} % keys with >= 2 signatures (HNP-eligible), all sources
+\newcommand{\totalecdsatwosigkeys}{54} % ECDSA keys with >= 2 signatures (HNP-eligible)
+\newcommand{\totalschnorrtwosigkeys}{12} % Schnorr keys with >= 2 signatures (HNP-eligible)
+\newcommand{\totaleddsatwosigkeys}{14} % EdDSA keys with >= 2 signatures (HNP-eligible)
+\newcommand{\totalsecpKOnekeys}{50} % secp256k1 keys in the corpus
+\newcommand{\totalsecpRTwoFiveSixkeys}{26} % secp256r1 keys in the corpus
+\newcommand{\totalsecpRThreeEightFourkeys}{26} % secp384r1 keys in the corpus
+\newcommand{\totalsecpRFiveTwoOnekeys}{26} % secp521r1 keys in the corpus
+\newcommand{\totaledwardsTwoFiveFivekeys}{13} % edwards25519 keys in the corpus
+\newcommand{\totaledwardsFourFourEightkeys}{13} % edwards448 keys in the corpus
+
+% Corpus size — signature counts
+\newcommand{\totalsigs}{968} % total signatures, all sources
+\newcommand{\totalecdsasigs}{854} % signatures on ECDSA keys
+\newcommand{\totalschnorrsigs}{50} % signatures on Schnorr keys
+\newcommand{\totaleddsasigs}{64} % signatures on EdDSA keys
+\newcommand{\totalsecpKOnesigs}{730} % signatures on secp256k1 keys
+\newcommand{\totalsecpRTwoFiveSixsigs}{58} % signatures on secp256r1 keys
+\newcommand{\totalsecpRThreeEightFoursigs}{58} % signatures on secp384r1 keys
+\newcommand{\totalsecpRFiveTwoOnesigs}{58} % signatures on secp521r1 keys
+\newcommand{\totaledwardsTwoFiveFivesigs}{32} % signatures on edwards25519 keys
+\newcommand{\totaledwardsFourFourEightsigs}{32} % signatures on edwards448 keys
+
+% Corpus breadth (whole ingested population, not the recovered subset)
+\newcommand{\numchains}{3} % distinct sources (chains) in the corpus
+\newcommand{\numsources}{3} % distinct sources in the corpus
+\newcommand{\numcurves}{6} % distinct curves in the corpus
+
+% Cross-source key reuse — same pubkey signing on >= 2 sources
+\newcommand{\crosssourcekeys}{1} % distinct keys signing on >= 2 sources (needs --cross-source-scan; else MISSING)
+\newcommand{\crosssourcebroken}{1} % of those, recovered (broken) keys; distinct pubkeys
+\newcommand{\bitcoinethereumcrosssourcekeys}{1} % bitcoin + ethereum: distinct keys signing across these sources
+\newcommand{\bitcoinethereumcrosssourcebroken}{1} % bitcoin + ethereum: of those, recovered (broken) keys
+
+% Attack parameters
+\newcommand{\sixbitneededsigs}{52} % signatures to break a 6-bit-biased secp256k1 ECDSA key (overhead law + config)
+
+% Compute time — CPU-hours and CPU-years from bn.attempts_ledger
+\newcommand{\totalcpuhours}{155} % total fleet compute across all sources (CPU-hours)
+\newcommand{\totalcpuyears}{0.02} % total fleet compute across all sources (CPU-years)
+
+% Vulnerable funds (per-chain native coin; the cross-chain total in USD)
+\newcommand{\totalfundsusd}{\todo{MISSING}} % cross-chain USD in recovered-key wallets with on-chain activity, native + tokens
+
+% Bad-signature totals — exploited signatures per attack (all sources)
+\newcommand{\hnpbadsigs}{869} % bad signatures flagged via the HNP lattice, all sources
+\newcommand{\reusebadsigs}{24} % bad signatures flagged via intra-key nonce reuse, all sources
+\newcommand{\xkeybadsigs}{24} % bad signatures flagged via a cross-key shared nonce, all sources
+\newcommand{\singlesigbadsigs}{50} % bad signatures flagged via a single-signature break (k=d/h/Qx/Qy or a small nonce), all sources
+\newcommand{\smallprivatekeybadsigs}{0} % bad signatures flagged via a small private key, all sources
+\newcommand{\knownnoncebadsigs}{38} % bad signatures flagged via the nonce equals a known value (k=d/h/Qx/Qy), all sources
+\newcommand{\keqdbadsigs}{10} % bad signatures flagged via known-value nonce k = private key d, all sources
+\newcommand{\keqhbadsigs}{8} % bad signatures flagged via known-value nonce k = message hash, all sources
+\newcommand{\keqqxbadsigs}{10} % bad signatures flagged via known-value nonce k = public-key x-coordinate, all sources
+\newcommand{\keqqybadsigs}{10} % bad signatures flagged via known-value nonce k = public-key y-coordinate, all sources
+\newcommand{\smallnoncebadsigs}{12} % bad signatures flagged via a small brute-forceable nonce, all sources
+\newcommand{\windowbadsigs}{0} % bad signatures flagged via a verified scanning-window-only recovery (oldest-N window not itself biased), all sources
+\newcommand{\ehnpbadsigs}{56} % bad signatures flagged via the extended HNP (offset position), all sources
+\newcommand{\zeroprefixbadsigs}{665} % bad signatures flagged via a zero prefix nonce bias (HNP), all sources
+\newcommand{\zerosuffixbadsigs}{48} % bad signatures flagged via a zero suffix nonce bias (HNP), all sources
+\newcommand{\commonprefixbadsigs}{52} % bad signatures flagged via a common prefix nonce bias (HNP), all sources
+\newcommand{\commonsuffixbadsigs}{48} % bad signatures flagged via a common suffix nonce bias (HNP), all sources
+\newcommand{\zerooffsetbadsigs}{28} % bad signatures flagged via a zero offset nonce bias (HNP), all sources
+\newcommand{\commonoffsetbadsigs}{28} % bad signatures flagged via a common offset nonce bias (HNP), all sources
+
+% Exclusive-recovery totals — keys/signatures broken by exactly one attack family (all sources)
+\newcommand{\hnponly}{67} % keys broken by the HNP lattice and no other attack, all sources
+\newcommand{\intrakeyreuseonly}{12} % keys broken by intra-key nonce reuse and no other attack, all sources
+\newcommand{\crosskeyreuseonly}{24} % keys broken by a cross-key shared nonce and no other attack, all sources
+\newcommand{\keqdonly}{10} % keys broken by known-value nonce k = private key d and no other attack, all sources
+\newcommand{\keqhonly}{8} % keys broken by known-value nonce k = message hash and no other attack, all sources
+\newcommand{\keqqxonly}{10} % keys broken by known-value nonce k = public-key x-coordinate and no other attack, all sources
+\newcommand{\keqqyonly}{10} % keys broken by known-value nonce k = public-key y-coordinate and no other attack, all sources
+\newcommand{\knownnonceonly}{38} % keys broken by the nonce equals a known value (k=d/h/Qx/Qy) and no other attack, all sources
+\newcommand{\smallnonceonly}{12} % keys broken by a small brute-forceable nonce and no other attack, all sources
+\newcommand{\singlesigonly}{50} % keys broken by a single-signature break (k=d/h/Qx/Qy or a small nonce) and no other attack, all sources
+\newcommand{\smallprivatekeyonly}{0} % keys broken by a small private key and no other attack, all sources
+\newcommand{\hnpbadsigsonly}{869} % bad signatures of keys broken by the HNP lattice and no other attack, all sources
+\newcommand{\reusebadsigsonly}{24} % bad signatures of keys broken by intra-key nonce reuse and no other attack, all sources
+\newcommand{\xkeybadsigsonly}{24} % bad signatures of keys broken by a cross-key shared nonce and no other attack, all sources
+\newcommand{\keqdbadsigsonly}{10} % bad signatures of keys broken by known-value nonce k = private key d and no other attack, all sources
+\newcommand{\keqhbadsigsonly}{8} % bad signatures of keys broken by known-value nonce k = message hash and no other attack, all sources
+\newcommand{\keqqxbadsigsonly}{10} % bad signatures of keys broken by known-value nonce k = public-key x-coordinate and no other attack, all sources
+\newcommand{\keqqybadsigsonly}{10} % bad signatures of keys broken by known-value nonce k = public-key y-coordinate and no other attack, all sources
+\newcommand{\knownnoncebadsigsonly}{38} % bad signatures of keys broken by the nonce equals a known value (k=d/h/Qx/Qy) and no other attack, all sources
+\newcommand{\smallnoncebadsigsonly}{12} % bad signatures of keys broken by a small brute-forceable nonce and no other attack, all sources
+\newcommand{\singlesigbadsigsonly}{50} % bad signatures of keys broken by a single-signature break (k=d/h/Qx/Qy or a small nonce) and no other attack, all sources
+\newcommand{\smallprivatekeybadsigsonly}{0} % bad signatures of keys broken by a small private key and no other attack, all sources
+
+% Minimum configured nonce bias per curve (bits)
+\newcommand{\edwardsTwoFiveFiveminbias}{6} % edwards25519: smallest configured nonce bias attempted (bits)
+\newcommand{\edwardsFourFourEightminbias}{8} % edwards448: smallest configured nonce bias attempted (bits)
+\newcommand{\secpKOneminbias}{6} % secp256k1: smallest configured nonce bias attempted (bits)
+\newcommand{\secpRTwoFiveSixminbias}{6} % secp256r1: smallest configured nonce bias attempted (bits)
+\newcommand{\secpRThreeEightFourminbias}{8} % secp384r1: smallest configured nonce bias attempted (bits)
+\newcommand{\secpRFiveTwoOneminbias}{12} % secp521r1: smallest configured nonce bias attempted (bits)
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Bitcoin %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\bitcointotalkeys}{1} % bitcoin: total keys (per-(pubkey,source))
+\newcommand{\bitcointotalsigs}{4} % bitcoin: total signatures
+\newcommand{\bitcointotaltwosigkeys}{1} % bitcoin: keys with >= 2 signatures (HNP-eligible)
+\newcommand{\bitcointotalkeysecdsa}{1} % bitcoin ECDSA: keys
+\newcommand{\bitcointotalsigsecdsa}{4} % bitcoin ECDSA: signatures
+\newcommand{\bitcointotaltwosigkeysecdsa}{1} % bitcoin ECDSA: keys with >= 2 signatures (HNP-eligible)
+\newcommand{\bitcointotalkeyssecpKOne}{1} % bitcoin secp256k1: keys
+\newcommand{\bitcointotalsigssecpKOne}{4} % bitcoin secp256k1: signatures
+\newcommand{\bitcoinbrokenkeys}{1} % bitcoin: recovered (broken) keys; per-(pubkey,source), matches \bitcointotalkeys
+\newcommand{\bitcoincpuhours}{1} % bitcoin: attack compute (CPU-hours)
+\newcommand{\bitcoincpuyears}{0.00} % bitcoin: attack compute (CPU-years)
+\newcommand{\bitcoinxkeypairs}{0} % bitcoin: distinct key-pairs sharing a nonce
+\newcommand{\bitcoinxkeytotal}{0} % bitcoin: distinct keys in cross-key reuse groups
+\newcommand{\bitcoinxkeybroken}{0} % bitcoin: of those, recovered (broken by any attack)
+\newcommand{\bitcoinxkeyunbroken}{0} % bitcoin: of those, not yet recovered
+\newcommand{\bitcoinxkeynonces}{0} % bitcoin: distinct nonces reused across keys
+\newcommand{\bitcoinxkeyclusters}{0} % bitcoin: connected-component clusters of reuse-linked keys
+\newcommand{\bitcoinbrokenkeyshnp}{1} % bitcoin ECDSA: keys recovered via the HNP lattice
+\newcommand{\bitcoinbadsigshnp}{4} % bitcoin ECDSA: bad signatures flagged via the HNP lattice
+\newcommand{\bitcoinbrokenkeysreuse}{0} % bitcoin ECDSA: keys recovered via intra-key nonce reuse
+\newcommand{\bitcoinbadsigsreuse}{0} % bitcoin ECDSA: bad signatures flagged via intra-key nonce reuse
+\newcommand{\bitcoinbrokenkeysxkey}{0} % bitcoin ECDSA: keys recovered via a cross-key shared nonce
+\newcommand{\bitcoinbadsigsxkey}{0} % bitcoin ECDSA: bad signatures flagged via a cross-key shared nonce
+\newcommand{\bitcoinbrokenkeyssinglesig}{0} % bitcoin ECDSA: keys recovered via a single-signature break (k=d/h/Qx/Qy or a small nonce)
+\newcommand{\bitcoinbadsigssinglesig}{0} % bitcoin ECDSA: bad signatures flagged via a single-signature break (k=d/h/Qx/Qy or a small nonce)
+\newcommand{\bitcoinbrokenkeyssmallprivatekey}{0} % bitcoin ECDSA: keys recovered via a small private key
+\newcommand{\bitcoinbadsigssmallprivatekey}{0} % bitcoin ECDSA: bad signatures flagged via a small private key
+\newcommand{\bitcoinbrokenkeysknownnonce}{0} % bitcoin ECDSA: keys recovered via the nonce equals a known value (k=d/h/Qx/Qy)
+\newcommand{\bitcoinbadsigsknownnonce}{0} % bitcoin ECDSA: bad signatures flagged via the nonce equals a known value (k=d/h/Qx/Qy)
+\newcommand{\bitcoinbrokenkeyskeqd}{0} % bitcoin ECDSA: keys recovered via known-value nonce k = private key d
+\newcommand{\bitcoinbadsigskeqd}{0} % bitcoin ECDSA: bad signatures flagged via known-value nonce k = private key d
+\newcommand{\bitcoinbrokenkeyskeqh}{0} % bitcoin ECDSA: keys recovered via known-value nonce k = message hash
+\newcommand{\bitcoinbadsigskeqh}{0} % bitcoin ECDSA: bad signatures flagged via known-value nonce k = message hash
+\newcommand{\bitcoinbrokenkeyskeqqx}{0} % bitcoin ECDSA: keys recovered via known-value nonce k = public-key x-coordinate
+\newcommand{\bitcoinbadsigskeqqx}{0} % bitcoin ECDSA: bad signatures flagged via known-value nonce k = public-key x-coordinate
+\newcommand{\bitcoinbrokenkeyskeqqy}{0} % bitcoin ECDSA: keys recovered via known-value nonce k = public-key y-coordinate
+\newcommand{\bitcoinbadsigskeqqy}{0} % bitcoin ECDSA: bad signatures flagged via known-value nonce k = public-key y-coordinate
+\newcommand{\bitcoinbrokenkeyssmallnonce}{0} % bitcoin ECDSA: keys recovered via a small brute-forceable nonce
+\newcommand{\bitcoinbadsigssmallnonce}{0} % bitcoin ECDSA: bad signatures flagged via a small brute-forceable nonce
+\newcommand{\bitcoinbrokenkeyswindow}{0} % bitcoin ECDSA: keys recovered via a verified scanning-window-only recovery (oldest-N window not itself biased)
+\newcommand{\bitcoinbadsigswindow}{0} % bitcoin ECDSA: bad signatures flagged via a verified scanning-window-only recovery (oldest-N window not itself biased)
+\newcommand{\bitcoinbrokenkeysehnp}{0} % bitcoin ECDSA: keys recovered via the extended HNP (offset position)
+\newcommand{\bitcoinbadsigsehnp}{0} % bitcoin ECDSA: bad signatures flagged via the extended HNP (offset position)
+\newcommand{\bitcoinbrokenkeyszeroprefix}{1} % bitcoin ECDSA: keys recovered via a zero prefix nonce bias (HNP)
+\newcommand{\bitcoinbadsigszeroprefix}{4} % bitcoin ECDSA: bad signatures flagged via a zero prefix nonce bias (HNP)
+\newcommand{\bitcoinbrokenkeyszerosuffix}{0} % bitcoin ECDSA: keys recovered via a zero suffix nonce bias (HNP)
+\newcommand{\bitcoinbadsigszerosuffix}{0} % bitcoin ECDSA: bad signatures flagged via a zero suffix nonce bias (HNP)
+\newcommand{\bitcoinbrokenkeyscommonprefix}{0} % bitcoin ECDSA: keys recovered via a common prefix nonce bias (HNP)
+\newcommand{\bitcoinbadsigscommonprefix}{0} % bitcoin ECDSA: bad signatures flagged via a common prefix nonce bias (HNP)
+\newcommand{\bitcoinbrokenkeyscommonsuffix}{0} % bitcoin ECDSA: keys recovered via a common suffix nonce bias (HNP)
+\newcommand{\bitcoinbadsigscommonsuffix}{0} % bitcoin ECDSA: bad signatures flagged via a common suffix nonce bias (HNP)
+\newcommand{\bitcoinbrokenkeyszerooffset}{0} % bitcoin ECDSA: keys recovered via a zero offset nonce bias (HNP)
+\newcommand{\bitcoinbadsigszerooffset}{0} % bitcoin ECDSA: bad signatures flagged via a zero offset nonce bias (HNP)
+\newcommand{\bitcoinbrokenkeyscommonoffset}{0} % bitcoin ECDSA: keys recovered via a common offset nonce bias (HNP)
+\newcommand{\bitcoinbadsigscommonoffset}{0} % bitcoin ECDSA: bad signatures flagged via a common offset nonce bias (HNP)
+\newcommand{\bitcoinbrokenkeyshnponly}{1} % bitcoin ECDSA: keys broken by the HNP lattice and no other attack
+\newcommand{\bitcoinbadsigshnponly}{4} % bitcoin ECDSA: bad signatures of keys broken by the HNP lattice and no other attack
+\newcommand{\bitcoinbrokenkeysreuseonly}{0} % bitcoin ECDSA: keys broken by intra-key nonce reuse and no other attack
+\newcommand{\bitcoinbadsigsreuseonly}{0} % bitcoin ECDSA: bad signatures of keys broken by intra-key nonce reuse and no other attack
+\newcommand{\bitcoinbrokenkeysxkeyonly}{0} % bitcoin ECDSA: keys broken by a cross-key shared nonce and no other attack
+\newcommand{\bitcoinbadsigsxkeyonly}{0} % bitcoin ECDSA: bad signatures of keys broken by a cross-key shared nonce and no other attack
+\newcommand{\bitcoinbrokenkeyskeqdonly}{0} % bitcoin ECDSA: keys broken by known-value nonce k = private key d and no other attack
+\newcommand{\bitcoinbadsigskeqdonly}{0} % bitcoin ECDSA: bad signatures of keys broken by known-value nonce k = private key d and no other attack
+\newcommand{\bitcoinbrokenkeyskeqhonly}{0} % bitcoin ECDSA: keys broken by known-value nonce k = message hash and no other attack
+\newcommand{\bitcoinbadsigskeqhonly}{0} % bitcoin ECDSA: bad signatures of keys broken by known-value nonce k = message hash and no other attack
+\newcommand{\bitcoinbrokenkeyskeqqxonly}{0} % bitcoin ECDSA: keys broken by known-value nonce k = public-key x-coordinate and no other attack
+\newcommand{\bitcoinbadsigskeqqxonly}{0} % bitcoin ECDSA: bad signatures of keys broken by known-value nonce k = public-key x-coordinate and no other attack
+\newcommand{\bitcoinbrokenkeyskeqqyonly}{0} % bitcoin ECDSA: keys broken by known-value nonce k = public-key y-coordinate and no other attack
+\newcommand{\bitcoinbadsigskeqqyonly}{0} % bitcoin ECDSA: bad signatures of keys broken by known-value nonce k = public-key y-coordinate and no other attack
+\newcommand{\bitcoinbrokenkeysknownnonceonly}{0} % bitcoin ECDSA: keys broken by the nonce equals a known value (k=d/h/Qx/Qy) and no other attack
+\newcommand{\bitcoinbadsigsknownnonceonly}{0} % bitcoin ECDSA: bad signatures of keys broken by the nonce equals a known value (k=d/h/Qx/Qy) and no other attack
+\newcommand{\bitcoinbrokenkeyssmallnonceonly}{0} % bitcoin ECDSA: keys broken by a small brute-forceable nonce and no other attack
+\newcommand{\bitcoinbadsigssmallnonceonly}{0} % bitcoin ECDSA: bad signatures of keys broken by a small brute-forceable nonce and no other attack
+\newcommand{\bitcoinbrokenkeyssinglesigonly}{0} % bitcoin ECDSA: keys broken by a single-signature break (k=d/h/Qx/Qy or a small nonce) and no other attack
+\newcommand{\bitcoinbadsigssinglesigonly}{0} % bitcoin ECDSA: bad signatures of keys broken by a single-signature break (k=d/h/Qx/Qy or a small nonce) and no other attack
+\newcommand{\bitcoinbrokenkeyssmallprivatekeyonly}{0} % bitcoin ECDSA: keys broken by a small private key and no other attack
+\newcommand{\bitcoinbadsigssmallprivatekeyonly}{0} % bitcoin ECDSA: bad signatures of keys broken by a small private key and no other attack
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Ethereum %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\ethereumtotalkeys}{1} % ethereum: total keys (per-(pubkey,source))
+\newcommand{\ethereumtotalsigs}{4} % ethereum: total signatures
+\newcommand{\ethereumtotaltwosigkeys}{1} % ethereum: keys with >= 2 signatures (HNP-eligible)
+\newcommand{\ethereumtotalkeysecdsa}{1} % ethereum ECDSA: keys
+\newcommand{\ethereumtotalsigsecdsa}{4} % ethereum ECDSA: signatures
+\newcommand{\ethereumtotaltwosigkeysecdsa}{1} % ethereum ECDSA: keys with >= 2 signatures (HNP-eligible)
+\newcommand{\ethereumtotalkeyssecpKOne}{1} % ethereum secp256k1: keys
+\newcommand{\ethereumtotalsigssecpKOne}{4} % ethereum secp256k1: signatures
+\newcommand{\ethereumbrokenkeys}{1} % ethereum: recovered (broken) keys; per-(pubkey,source), matches \ethereumtotalkeys
+\newcommand{\ethereumcpuhours}{1} % ethereum: attack compute (CPU-hours)
+\newcommand{\ethereumcpuyears}{0.00} % ethereum: attack compute (CPU-years)
+\newcommand{\ethereumxkeypairs}{0} % ethereum: distinct key-pairs sharing a nonce
+\newcommand{\ethereumxkeytotal}{0} % ethereum: distinct keys in cross-key reuse groups
+\newcommand{\ethereumxkeybroken}{0} % ethereum: of those, recovered (broken by any attack)
+\newcommand{\ethereumxkeyunbroken}{0} % ethereum: of those, not yet recovered
+\newcommand{\ethereumxkeynonces}{0} % ethereum: distinct nonces reused across keys
+\newcommand{\ethereumxkeyclusters}{0} % ethereum: connected-component clusters of reuse-linked keys
+\newcommand{\ethereumbrokenkeyshnp}{1} % ethereum ECDSA: keys recovered via the HNP lattice
+\newcommand{\ethereumbadsigshnp}{4} % ethereum ECDSA: bad signatures flagged via the HNP lattice
+\newcommand{\ethereumbrokenkeysreuse}{0} % ethereum ECDSA: keys recovered via intra-key nonce reuse
+\newcommand{\ethereumbadsigsreuse}{0} % ethereum ECDSA: bad signatures flagged via intra-key nonce reuse
+\newcommand{\ethereumbrokenkeysxkey}{0} % ethereum ECDSA: keys recovered via a cross-key shared nonce
+\newcommand{\ethereumbadsigsxkey}{0} % ethereum ECDSA: bad signatures flagged via a cross-key shared nonce
+\newcommand{\ethereumbrokenkeyssinglesig}{0} % ethereum ECDSA: keys recovered via a single-signature break (k=d/h/Qx/Qy or a small nonce)
+\newcommand{\ethereumbadsigssinglesig}{0} % ethereum ECDSA: bad signatures flagged via a single-signature break (k=d/h/Qx/Qy or a small nonce)
+\newcommand{\ethereumbrokenkeyssmallprivatekey}{0} % ethereum ECDSA: keys recovered via a small private key
+\newcommand{\ethereumbadsigssmallprivatekey}{0} % ethereum ECDSA: bad signatures flagged via a small private key
+\newcommand{\ethereumbrokenkeysknownnonce}{0} % ethereum ECDSA: keys recovered via the nonce equals a known value (k=d/h/Qx/Qy)
+\newcommand{\ethereumbadsigsknownnonce}{0} % ethereum ECDSA: bad signatures flagged via the nonce equals a known value (k=d/h/Qx/Qy)
+\newcommand{\ethereumbrokenkeyskeqd}{0} % ethereum ECDSA: keys recovered via known-value nonce k = private key d
+\newcommand{\ethereumbadsigskeqd}{0} % ethereum ECDSA: bad signatures flagged via known-value nonce k = private key d
+\newcommand{\ethereumbrokenkeyskeqh}{0} % ethereum ECDSA: keys recovered via known-value nonce k = message hash
+\newcommand{\ethereumbadsigskeqh}{0} % ethereum ECDSA: bad signatures flagged via known-value nonce k = message hash
+\newcommand{\ethereumbrokenkeyskeqqx}{0} % ethereum ECDSA: keys recovered via known-value nonce k = public-key x-coordinate
+\newcommand{\ethereumbadsigskeqqx}{0} % ethereum ECDSA: bad signatures flagged via known-value nonce k = public-key x-coordinate
+\newcommand{\ethereumbrokenkeyskeqqy}{0} % ethereum ECDSA: keys recovered via known-value nonce k = public-key y-coordinate
+\newcommand{\ethereumbadsigskeqqy}{0} % ethereum ECDSA: bad signatures flagged via known-value nonce k = public-key y-coordinate
+\newcommand{\ethereumbrokenkeyssmallnonce}{0} % ethereum ECDSA: keys recovered via a small brute-forceable nonce
+\newcommand{\ethereumbadsigssmallnonce}{0} % ethereum ECDSA: bad signatures flagged via a small brute-forceable nonce
+\newcommand{\ethereumbrokenkeyswindow}{0} % ethereum ECDSA: keys recovered via a verified scanning-window-only recovery (oldest-N window not itself biased)
+\newcommand{\ethereumbadsigswindow}{0} % ethereum ECDSA: bad signatures flagged via a verified scanning-window-only recovery (oldest-N window not itself biased)
+\newcommand{\ethereumbrokenkeysehnp}{0} % ethereum ECDSA: keys recovered via the extended HNP (offset position)
+\newcommand{\ethereumbadsigsehnp}{0} % ethereum ECDSA: bad signatures flagged via the extended HNP (offset position)
+\newcommand{\ethereumbrokenkeyszeroprefix}{1} % ethereum ECDSA: keys recovered via a zero prefix nonce bias (HNP)
+\newcommand{\ethereumbadsigszeroprefix}{4} % ethereum ECDSA: bad signatures flagged via a zero prefix nonce bias (HNP)
+\newcommand{\ethereumbrokenkeyszerosuffix}{0} % ethereum ECDSA: keys recovered via a zero suffix nonce bias (HNP)
+\newcommand{\ethereumbadsigszerosuffix}{0} % ethereum ECDSA: bad signatures flagged via a zero suffix nonce bias (HNP)
+\newcommand{\ethereumbrokenkeyscommonprefix}{0} % ethereum ECDSA: keys recovered via a common prefix nonce bias (HNP)
+\newcommand{\ethereumbadsigscommonprefix}{0} % ethereum ECDSA: bad signatures flagged via a common prefix nonce bias (HNP)
+\newcommand{\ethereumbrokenkeyscommonsuffix}{0} % ethereum ECDSA: keys recovered via a common suffix nonce bias (HNP)
+\newcommand{\ethereumbadsigscommonsuffix}{0} % ethereum ECDSA: bad signatures flagged via a common suffix nonce bias (HNP)
+\newcommand{\ethereumbrokenkeyszerooffset}{0} % ethereum ECDSA: keys recovered via a zero offset nonce bias (HNP)
+\newcommand{\ethereumbadsigszerooffset}{0} % ethereum ECDSA: bad signatures flagged via a zero offset nonce bias (HNP)
+\newcommand{\ethereumbrokenkeyscommonoffset}{0} % ethereum ECDSA: keys recovered via a common offset nonce bias (HNP)
+\newcommand{\ethereumbadsigscommonoffset}{0} % ethereum ECDSA: bad signatures flagged via a common offset nonce bias (HNP)
+\newcommand{\ethereumbrokenkeyshnponly}{1} % ethereum ECDSA: keys broken by the HNP lattice and no other attack
+\newcommand{\ethereumbadsigshnponly}{4} % ethereum ECDSA: bad signatures of keys broken by the HNP lattice and no other attack
+\newcommand{\ethereumbrokenkeysreuseonly}{0} % ethereum ECDSA: keys broken by intra-key nonce reuse and no other attack
+\newcommand{\ethereumbadsigsreuseonly}{0} % ethereum ECDSA: bad signatures of keys broken by intra-key nonce reuse and no other attack
+\newcommand{\ethereumbrokenkeysxkeyonly}{0} % ethereum ECDSA: keys broken by a cross-key shared nonce and no other attack
+\newcommand{\ethereumbadsigsxkeyonly}{0} % ethereum ECDSA: bad signatures of keys broken by a cross-key shared nonce and no other attack
+\newcommand{\ethereumbrokenkeyskeqdonly}{0} % ethereum ECDSA: keys broken by known-value nonce k = private key d and no other attack
+\newcommand{\ethereumbadsigskeqdonly}{0} % ethereum ECDSA: bad signatures of keys broken by known-value nonce k = private key d and no other attack
+\newcommand{\ethereumbrokenkeyskeqhonly}{0} % ethereum ECDSA: keys broken by known-value nonce k = message hash and no other attack
+\newcommand{\ethereumbadsigskeqhonly}{0} % ethereum ECDSA: bad signatures of keys broken by known-value nonce k = message hash and no other attack
+\newcommand{\ethereumbrokenkeyskeqqxonly}{0} % ethereum ECDSA: keys broken by known-value nonce k = public-key x-coordinate and no other attack
+\newcommand{\ethereumbadsigskeqqxonly}{0} % ethereum ECDSA: bad signatures of keys broken by known-value nonce k = public-key x-coordinate and no other attack
+\newcommand{\ethereumbrokenkeyskeqqyonly}{0} % ethereum ECDSA: keys broken by known-value nonce k = public-key y-coordinate and no other attack
+\newcommand{\ethereumbadsigskeqqyonly}{0} % ethereum ECDSA: bad signatures of keys broken by known-value nonce k = public-key y-coordinate and no other attack
+\newcommand{\ethereumbrokenkeysknownnonceonly}{0} % ethereum ECDSA: keys broken by the nonce equals a known value (k=d/h/Qx/Qy) and no other attack
+\newcommand{\ethereumbadsigsknownnonceonly}{0} % ethereum ECDSA: bad signatures of keys broken by the nonce equals a known value (k=d/h/Qx/Qy) and no other attack
+\newcommand{\ethereumbrokenkeyssmallnonceonly}{0} % ethereum ECDSA: keys broken by a small brute-forceable nonce and no other attack
+\newcommand{\ethereumbadsigssmallnonceonly}{0} % ethereum ECDSA: bad signatures of keys broken by a small brute-forceable nonce and no other attack
+\newcommand{\ethereumbrokenkeyssinglesigonly}{0} % ethereum ECDSA: keys broken by a single-signature break (k=d/h/Qx/Qy or a small nonce) and no other attack
+\newcommand{\ethereumbadsigssinglesigonly}{0} % ethereum ECDSA: bad signatures of keys broken by a single-signature break (k=d/h/Qx/Qy or a small nonce) and no other attack
+\newcommand{\ethereumbrokenkeyssmallprivatekeyonly}{0} % ethereum ECDSA: keys broken by a small private key and no other attack
+\newcommand{\ethereumbadsigssmallprivatekeyonly}{0} % ethereum ECDSA: bad signatures of keys broken by a small private key and no other attack
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Seed %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\seedtotalkeys}{152} % seed: total keys (per-(pubkey,source))
+\newcommand{\seedtotalsigs}{960} % seed: total signatures
+\newcommand{\seedtotaltwosigkeys}{78} % seed: keys with >= 2 signatures (HNP-eligible)
+\newcommand{\seedtotalkeysecdsa}{108} % seed ECDSA: keys
+\newcommand{\seedtotalsigsecdsa}{846} % seed ECDSA: signatures
+\newcommand{\seedtotaltwosigkeysecdsa}{52} % seed ECDSA: keys with >= 2 signatures (HNP-eligible)
+\newcommand{\seedtotalkeysschnorr}{18} % seed Schnorr: keys
+\newcommand{\seedtotalsigsschnorr}{50} % seed Schnorr: signatures
+\newcommand{\seedtotaltwosigkeysschnorr}{12} % seed Schnorr: keys with >= 2 signatures (HNP-eligible)
+\newcommand{\seedtotalkeyseddsa}{26} % seed EdDSA: keys
+\newcommand{\seedtotalsigseddsa}{64} % seed EdDSA: signatures
+\newcommand{\seedtotaltwosigkeyseddsa}{14} % seed EdDSA: keys with >= 2 signatures (HNP-eligible)
+\newcommand{\seedtotalkeyssecpKOne}{48} % seed secp256k1: keys
+\newcommand{\seedtotalsigssecpKOne}{722} % seed secp256k1: signatures
+\newcommand{\seedtotalkeyssecpRTwoFiveSix}{26} % seed secp256r1: keys
+\newcommand{\seedtotalsigssecpRTwoFiveSix}{58} % seed secp256r1: signatures
+\newcommand{\seedtotalkeyssecpRThreeEightFour}{26} % seed secp384r1: keys
+\newcommand{\seedtotalsigssecpRThreeEightFour}{58} % seed secp384r1: signatures
+\newcommand{\seedtotalkeyssecpRFiveTwoOne}{26} % seed secp521r1: keys
+\newcommand{\seedtotalsigssecpRFiveTwoOne}{58} % seed secp521r1: signatures
+\newcommand{\seedtotalkeysedwardsTwoFiveFive}{13} % seed edwards25519: keys
+\newcommand{\seedtotalsigsedwardsTwoFiveFive}{32} % seed edwards25519: signatures
+\newcommand{\seedtotalkeysedwardsFourFourEight}{13} % seed edwards448: keys
+\newcommand{\seedtotalsigsedwardsFourFourEight}{32} % seed edwards448: signatures
+\newcommand{\seedbrokenkeys}{152} % seed: recovered (broken) keys; per-(pubkey,source), matches \seedtotalkeys
+\newcommand{\seedcpuhours}{152} % seed: attack compute (CPU-hours)
+\newcommand{\seedcpuyears}{0.02} % seed: attack compute (CPU-years)
+\newcommand{\seedxkeypairs}{0} % seed: distinct key-pairs sharing a nonce
+\newcommand{\seedxkeytotal}{0} % seed: distinct keys in cross-key reuse groups
+\newcommand{\seedxkeybroken}{0} % seed: of those, recovered (broken by any attack)
+\newcommand{\seedxkeyunbroken}{0} % seed: of those, not yet recovered
+\newcommand{\seedxkeynonces}{0} % seed: distinct nonces reused across keys
+\newcommand{\seedxkeyclusters}{0} % seed: connected-component clusters of reuse-linked keys
+\newcommand{\seedecdsabrokenkeyshnp}{44} % seed ECDSA: keys recovered via the HNP lattice
+\newcommand{\seedecdsabadsigshnp}{773} % seed ECDSA: bad signatures flagged via the HNP lattice
+\newcommand{\seedecdsabrokenkeysreuse}{8} % seed ECDSA: keys recovered via intra-key nonce reuse
+\newcommand{\seedecdsabadsigsreuse}{16} % seed ECDSA: bad signatures flagged via intra-key nonce reuse
+\newcommand{\seedecdsabrokenkeysxkey}{16} % seed ECDSA: keys recovered via a cross-key shared nonce
+\newcommand{\seedecdsabadsigsxkey}{16} % seed ECDSA: bad signatures flagged via a cross-key shared nonce
+\newcommand{\seedecdsabrokenkeyssinglesig}{40} % seed ECDSA: keys recovered via a single-signature break (k=d/h/Qx/Qy or a small nonce)
+\newcommand{\seedecdsabadsigssinglesig}{40} % seed ECDSA: bad signatures flagged via a single-signature break (k=d/h/Qx/Qy or a small nonce)
+\newcommand{\seedecdsabrokenkeyssmallprivatekey}{0} % seed ECDSA: keys recovered via a small private key
+\newcommand{\seedecdsabadsigssmallprivatekey}{0} % seed ECDSA: bad signatures flagged via a small private key
+\newcommand{\seedecdsabrokenkeysknownnonce}{32} % seed ECDSA: keys recovered via the nonce equals a known value (k=d/h/Qx/Qy)
+\newcommand{\seedecdsabadsigsknownnonce}{32} % seed ECDSA: bad signatures flagged via the nonce equals a known value (k=d/h/Qx/Qy)
+\newcommand{\seedecdsabrokenkeyskeqd}{8} % seed ECDSA: keys recovered via known-value nonce k = private key d
+\newcommand{\seedecdsabadsigskeqd}{8} % seed ECDSA: bad signatures flagged via known-value nonce k = private key d
+\newcommand{\seedecdsabrokenkeyskeqh}{8} % seed ECDSA: keys recovered via known-value nonce k = message hash
+\newcommand{\seedecdsabadsigskeqh}{8} % seed ECDSA: bad signatures flagged via known-value nonce k = message hash
+\newcommand{\seedecdsabrokenkeyskeqqx}{8} % seed ECDSA: keys recovered via known-value nonce k = public-key x-coordinate
+\newcommand{\seedecdsabadsigskeqqx}{8} % seed ECDSA: bad signatures flagged via known-value nonce k = public-key x-coordinate
+\newcommand{\seedecdsabrokenkeyskeqqy}{8} % seed ECDSA: keys recovered via known-value nonce k = public-key y-coordinate
+\newcommand{\seedecdsabadsigskeqqy}{8} % seed ECDSA: bad signatures flagged via known-value nonce k = public-key y-coordinate
+\newcommand{\seedecdsabrokenkeyssmallnonce}{8} % seed ECDSA: keys recovered via a small brute-forceable nonce
+\newcommand{\seedecdsabadsigssmallnonce}{8} % seed ECDSA: bad signatures flagged via a small brute-forceable nonce
+\newcommand{\seedecdsabrokenkeyswindow}{0} % seed ECDSA: keys recovered via a verified scanning-window-only recovery (oldest-N window not itself biased)
+\newcommand{\seedecdsabadsigswindow}{0} % seed ECDSA: bad signatures flagged via a verified scanning-window-only recovery (oldest-N window not itself biased)
+\newcommand{\seedecdsabrokenkeysehnp}{8} % seed ECDSA: keys recovered via the extended HNP (offset position)
+\newcommand{\seedecdsabadsigsehnp}{32} % seed ECDSA: bad signatures flagged via the extended HNP (offset position)
+\newcommand{\seedecdsabrokenkeyszeroprefix}{11} % seed ECDSA: keys recovered via a zero prefix nonce bias (HNP)
+\newcommand{\seedecdsabadsigszeroprefix}{641} % seed ECDSA: bad signatures flagged via a zero prefix nonce bias (HNP)
+\newcommand{\seedecdsabrokenkeyszerosuffix}{8} % seed ECDSA: keys recovered via a zero suffix nonce bias (HNP)
+\newcommand{\seedecdsabadsigszerosuffix}{32} % seed ECDSA: bad signatures flagged via a zero suffix nonce bias (HNP)
+\newcommand{\seedecdsabrokenkeyscommonprefix}{9} % seed ECDSA: keys recovered via a common prefix nonce bias (HNP)
+\newcommand{\seedecdsabadsigscommonprefix}{36} % seed ECDSA: bad signatures flagged via a common prefix nonce bias (HNP)
+\newcommand{\seedecdsabrokenkeyscommonsuffix}{8} % seed ECDSA: keys recovered via a common suffix nonce bias (HNP)
+\newcommand{\seedecdsabadsigscommonsuffix}{32} % seed ECDSA: bad signatures flagged via a common suffix nonce bias (HNP)
+\newcommand{\seedecdsabrokenkeyszerooffset}{4} % seed ECDSA: keys recovered via a zero offset nonce bias (HNP)
+\newcommand{\seedecdsabadsigszerooffset}{16} % seed ECDSA: bad signatures flagged via a zero offset nonce bias (HNP)
+\newcommand{\seedecdsabrokenkeyscommonoffset}{4} % seed ECDSA: keys recovered via a common offset nonce bias (HNP)
+\newcommand{\seedecdsabadsigscommonoffset}{16} % seed ECDSA: bad signatures flagged via a common offset nonce bias (HNP)
+\newcommand{\seedschnorrbrokenkeyshnp}{10} % seed Schnorr: keys recovered via the HNP lattice
+\newcommand{\seedschnorrbadsigshnp}{40} % seed Schnorr: bad signatures flagged via the HNP lattice
+\newcommand{\seedschnorrbrokenkeysreuse}{2} % seed Schnorr: keys recovered via intra-key nonce reuse
+\newcommand{\seedschnorrbadsigsreuse}{4} % seed Schnorr: bad signatures flagged via intra-key nonce reuse
+\newcommand{\seedschnorrbrokenkeysxkey}{4} % seed Schnorr: keys recovered via a cross-key shared nonce
+\newcommand{\seedschnorrbadsigsxkey}{4} % seed Schnorr: bad signatures flagged via a cross-key shared nonce
+\newcommand{\seedschnorrbrokenkeyssinglesig}{2} % seed Schnorr: keys recovered via a single-signature break (k=d/h/Qx/Qy or a small nonce)
+\newcommand{\seedschnorrbadsigssinglesig}{2} % seed Schnorr: bad signatures flagged via a single-signature break (k=d/h/Qx/Qy or a small nonce)
+\newcommand{\seedschnorrbrokenkeyssmallprivatekey}{0} % seed Schnorr: keys recovered via a small private key
+\newcommand{\seedschnorrbadsigssmallprivatekey}{0} % seed Schnorr: bad signatures flagged via a small private key
+\newcommand{\seedschnorrbrokenkeysknownnonce}{0} % seed Schnorr: keys recovered via the nonce equals a known value (k=d/h/Qx/Qy)
+\newcommand{\seedschnorrbadsigsknownnonce}{0} % seed Schnorr: bad signatures flagged via the nonce equals a known value (k=d/h/Qx/Qy)
+\newcommand{\seedschnorrbrokenkeyskeqd}{0} % seed Schnorr: keys recovered via known-value nonce k = private key d
+\newcommand{\seedschnorrbadsigskeqd}{0} % seed Schnorr: bad signatures flagged via known-value nonce k = private key d
+\newcommand{\seedschnorrbrokenkeyskeqh}{0} % seed Schnorr: keys recovered via known-value nonce k = message hash
+\newcommand{\seedschnorrbadsigskeqh}{0} % seed Schnorr: bad signatures flagged via known-value nonce k = message hash
+\newcommand{\seedschnorrbrokenkeyskeqqx}{0} % seed Schnorr: keys recovered via known-value nonce k = public-key x-coordinate
+\newcommand{\seedschnorrbadsigskeqqx}{0} % seed Schnorr: bad signatures flagged via known-value nonce k = public-key x-coordinate
+\newcommand{\seedschnorrbrokenkeyskeqqy}{0} % seed Schnorr: keys recovered via known-value nonce k = public-key y-coordinate
+\newcommand{\seedschnorrbadsigskeqqy}{0} % seed Schnorr: bad signatures flagged via known-value nonce k = public-key y-coordinate
+\newcommand{\seedschnorrbrokenkeyssmallnonce}{2} % seed Schnorr: keys recovered via a small brute-forceable nonce
+\newcommand{\seedschnorrbadsigssmallnonce}{2} % seed Schnorr: bad signatures flagged via a small brute-forceable nonce
+\newcommand{\seedschnorrbrokenkeyswindow}{0} % seed Schnorr: keys recovered via a verified scanning-window-only recovery (oldest-N window not itself biased)
+\newcommand{\seedschnorrbadsigswindow}{0} % seed Schnorr: bad signatures flagged via a verified scanning-window-only recovery (oldest-N window not itself biased)
+\newcommand{\seedschnorrbrokenkeysehnp}{2} % seed Schnorr: keys recovered via the extended HNP (offset position)
+\newcommand{\seedschnorrbadsigsehnp}{8} % seed Schnorr: bad signatures flagged via the extended HNP (offset position)
+\newcommand{\seedschnorrbrokenkeyszeroprefix}{2} % seed Schnorr: keys recovered via a zero prefix nonce bias (HNP)
+\newcommand{\seedschnorrbadsigszeroprefix}{8} % seed Schnorr: bad signatures flagged via a zero prefix nonce bias (HNP)
+\newcommand{\seedschnorrbrokenkeyszerosuffix}{2} % seed Schnorr: keys recovered via a zero suffix nonce bias (HNP)
+\newcommand{\seedschnorrbadsigszerosuffix}{8} % seed Schnorr: bad signatures flagged via a zero suffix nonce bias (HNP)
+\newcommand{\seedschnorrbrokenkeyscommonprefix}{2} % seed Schnorr: keys recovered via a common prefix nonce bias (HNP)
+\newcommand{\seedschnorrbadsigscommonprefix}{8} % seed Schnorr: bad signatures flagged via a common prefix nonce bias (HNP)
+\newcommand{\seedschnorrbrokenkeyscommonsuffix}{2} % seed Schnorr: keys recovered via a common suffix nonce bias (HNP)
+\newcommand{\seedschnorrbadsigscommonsuffix}{8} % seed Schnorr: bad signatures flagged via a common suffix nonce bias (HNP)
+\newcommand{\seedschnorrbrokenkeyszerooffset}{1} % seed Schnorr: keys recovered via a zero offset nonce bias (HNP)
+\newcommand{\seedschnorrbadsigszerooffset}{4} % seed Schnorr: bad signatures flagged via a zero offset nonce bias (HNP)
+\newcommand{\seedschnorrbrokenkeyscommonoffset}{1} % seed Schnorr: keys recovered via a common offset nonce bias (HNP)
+\newcommand{\seedschnorrbadsigscommonoffset}{4} % seed Schnorr: bad signatures flagged via a common offset nonce bias (HNP)
+\newcommand{\seededdsabrokenkeyshnp}{12} % seed EdDSA: keys recovered via the HNP lattice
+\newcommand{\seededdsabadsigshnp}{48} % seed EdDSA: bad signatures flagged via the HNP lattice
+\newcommand{\seededdsabrokenkeysreuse}{2} % seed EdDSA: keys recovered via intra-key nonce reuse
+\newcommand{\seededdsabadsigsreuse}{4} % seed EdDSA: bad signatures flagged via intra-key nonce reuse
+\newcommand{\seededdsabrokenkeysxkey}{4} % seed EdDSA: keys recovered via a cross-key shared nonce
+\newcommand{\seededdsabadsigsxkey}{4} % seed EdDSA: bad signatures flagged via a cross-key shared nonce
+\newcommand{\seededdsabrokenkeyssinglesig}{8} % seed EdDSA: keys recovered via a single-signature break (k=d/h/Qx/Qy or a small nonce)
+\newcommand{\seededdsabadsigssinglesig}{8} % seed EdDSA: bad signatures flagged via a single-signature break (k=d/h/Qx/Qy or a small nonce)
+\newcommand{\seededdsabrokenkeyssmallprivatekey}{0} % seed EdDSA: keys recovered via a small private key
+\newcommand{\seededdsabadsigssmallprivatekey}{0} % seed EdDSA: bad signatures flagged via a small private key
+\newcommand{\seededdsabrokenkeysknownnonce}{6} % seed EdDSA: keys recovered via the nonce equals a known value (k=d/h/Qx/Qy)
+\newcommand{\seededdsabadsigsknownnonce}{6} % seed EdDSA: bad signatures flagged via the nonce equals a known value (k=d/h/Qx/Qy)
+\newcommand{\seededdsabrokenkeyskeqd}{2} % seed EdDSA: keys recovered via known-value nonce k = private key d
+\newcommand{\seededdsabadsigskeqd}{2} % seed EdDSA: bad signatures flagged via known-value nonce k = private key d
+\newcommand{\seededdsabrokenkeyskeqh}{0} % seed EdDSA: keys recovered via known-value nonce k = message hash
+\newcommand{\seededdsabadsigskeqh}{0} % seed EdDSA: bad signatures flagged via known-value nonce k = message hash
+\newcommand{\seededdsabrokenkeyskeqqx}{2} % seed EdDSA: keys recovered via known-value nonce k = public-key x-coordinate
+\newcommand{\seededdsabadsigskeqqx}{2} % seed EdDSA: bad signatures flagged via known-value nonce k = public-key x-coordinate
+\newcommand{\seededdsabrokenkeyskeqqy}{2} % seed EdDSA: keys recovered via known-value nonce k = public-key y-coordinate
+\newcommand{\seededdsabadsigskeqqy}{2} % seed EdDSA: bad signatures flagged via known-value nonce k = public-key y-coordinate
+\newcommand{\seededdsabrokenkeyssmallnonce}{2} % seed EdDSA: keys recovered via a small brute-forceable nonce
+\newcommand{\seededdsabadsigssmallnonce}{2} % seed EdDSA: bad signatures flagged via a small brute-forceable nonce
+\newcommand{\seededdsabrokenkeyswindow}{0} % seed EdDSA: keys recovered via a verified scanning-window-only recovery (oldest-N window not itself biased)
+\newcommand{\seededdsabadsigswindow}{0} % seed EdDSA: bad signatures flagged via a verified scanning-window-only recovery (oldest-N window not itself biased)
+\newcommand{\seededdsabrokenkeysehnp}{4} % seed EdDSA: keys recovered via the extended HNP (offset position)
+\newcommand{\seededdsabadsigsehnp}{16} % seed EdDSA: bad signatures flagged via the extended HNP (offset position)
+\newcommand{\seededdsabrokenkeyszeroprefix}{2} % seed EdDSA: keys recovered via a zero prefix nonce bias (HNP)
+\newcommand{\seededdsabadsigszeroprefix}{8} % seed EdDSA: bad signatures flagged via a zero prefix nonce bias (HNP)
+\newcommand{\seededdsabrokenkeyszerosuffix}{2} % seed EdDSA: keys recovered via a zero suffix nonce bias (HNP)
+\newcommand{\seededdsabadsigszerosuffix}{8} % seed EdDSA: bad signatures flagged via a zero suffix nonce bias (HNP)
+\newcommand{\seededdsabrokenkeyscommonprefix}{2} % seed EdDSA: keys recovered via a common prefix nonce bias (HNP)
+\newcommand{\seededdsabadsigscommonprefix}{8} % seed EdDSA: bad signatures flagged via a common prefix nonce bias (HNP)
+\newcommand{\seededdsabrokenkeyscommonsuffix}{2} % seed EdDSA: keys recovered via a common suffix nonce bias (HNP)
+\newcommand{\seededdsabadsigscommonsuffix}{8} % seed EdDSA: bad signatures flagged via a common suffix nonce bias (HNP)
+\newcommand{\seededdsabrokenkeyszerooffset}{2} % seed EdDSA: keys recovered via a zero offset nonce bias (HNP)
+\newcommand{\seededdsabadsigszerooffset}{8} % seed EdDSA: bad signatures flagged via a zero offset nonce bias (HNP)
+\newcommand{\seededdsabrokenkeyscommonoffset}{2} % seed EdDSA: keys recovered via a common offset nonce bias (HNP)
+\newcommand{\seededdsabadsigscommonoffset}{8} % seed EdDSA: bad signatures flagged via a common offset nonce bias (HNP)
+\newcommand{\seedbrokenkeyshnp}{66} % seed (all algos): keys recovered via the HNP lattice
+\newcommand{\seedbadsigshnp}{861} % seed (all algos): bad signatures flagged via the HNP lattice
+\newcommand{\seedbrokenkeysreuse}{12} % seed (all algos): keys recovered via intra-key nonce reuse
+\newcommand{\seedbadsigsreuse}{24} % seed (all algos): bad signatures flagged via intra-key nonce reuse
+\newcommand{\seedbrokenkeysxkey}{24} % seed (all algos): keys recovered via a cross-key shared nonce
+\newcommand{\seedbadsigsxkey}{24} % seed (all algos): bad signatures flagged via a cross-key shared nonce
+\newcommand{\seedbrokenkeyssinglesig}{50} % seed (all algos): keys recovered via a single-signature break (k=d/h/Qx/Qy or a small nonce)
+\newcommand{\seedbadsigssinglesig}{50} % seed (all algos): bad signatures flagged via a single-signature break (k=d/h/Qx/Qy or a small nonce)
+\newcommand{\seedbrokenkeyssmallprivatekey}{0} % seed (all algos): keys recovered via a small private key
+\newcommand{\seedbadsigssmallprivatekey}{0} % seed (all algos): bad signatures flagged via a small private key
+\newcommand{\seedbrokenkeysknownnonce}{38} % seed (all algos): keys recovered via the nonce equals a known value (k=d/h/Qx/Qy)
+\newcommand{\seedbadsigsknownnonce}{38} % seed (all algos): bad signatures flagged via the nonce equals a known value (k=d/h/Qx/Qy)
+\newcommand{\seedbrokenkeyskeqd}{10} % seed (all algos): keys recovered via known-value nonce k = private key d
+\newcommand{\seedbadsigskeqd}{10} % seed (all algos): bad signatures flagged via known-value nonce k = private key d
+\newcommand{\seedbrokenkeyskeqh}{8} % seed (all algos): keys recovered via known-value nonce k = message hash
+\newcommand{\seedbadsigskeqh}{8} % seed (all algos): bad signatures flagged via known-value nonce k = message hash
+\newcommand{\seedbrokenkeyskeqqx}{10} % seed (all algos): keys recovered via known-value nonce k = public-key x-coordinate
+\newcommand{\seedbadsigskeqqx}{10} % seed (all algos): bad signatures flagged via known-value nonce k = public-key x-coordinate
+\newcommand{\seedbrokenkeyskeqqy}{10} % seed (all algos): keys recovered via known-value nonce k = public-key y-coordinate
+\newcommand{\seedbadsigskeqqy}{10} % seed (all algos): bad signatures flagged via known-value nonce k = public-key y-coordinate
+\newcommand{\seedbrokenkeyssmallnonce}{12} % seed (all algos): keys recovered via a small brute-forceable nonce
+\newcommand{\seedbadsigssmallnonce}{12} % seed (all algos): bad signatures flagged via a small brute-forceable nonce
+\newcommand{\seedbrokenkeyswindow}{0} % seed (all algos): keys recovered via a verified scanning-window-only recovery (oldest-N window not itself biased)
+\newcommand{\seedbadsigswindow}{0} % seed (all algos): bad signatures flagged via a verified scanning-window-only recovery (oldest-N window not itself biased)
+\newcommand{\seedbrokenkeysehnp}{14} % seed (all algos): keys recovered via the extended HNP (offset position)
+\newcommand{\seedbadsigsehnp}{56} % seed (all algos): bad signatures flagged via the extended HNP (offset position)
+\newcommand{\seedbrokenkeyszeroprefix}{15} % seed (all algos): keys recovered via a zero prefix nonce bias (HNP)
+\newcommand{\seedbadsigszeroprefix}{657} % seed (all algos): bad signatures flagged via a zero prefix nonce bias (HNP)
+\newcommand{\seedbrokenkeyszerosuffix}{12} % seed (all algos): keys recovered via a zero suffix nonce bias (HNP)
+\newcommand{\seedbadsigszerosuffix}{48} % seed (all algos): bad signatures flagged via a zero suffix nonce bias (HNP)
+\newcommand{\seedbrokenkeyscommonprefix}{13} % seed (all algos): keys recovered via a common prefix nonce bias (HNP)
+\newcommand{\seedbadsigscommonprefix}{52} % seed (all algos): bad signatures flagged via a common prefix nonce bias (HNP)
+\newcommand{\seedbrokenkeyscommonsuffix}{12} % seed (all algos): keys recovered via a common suffix nonce bias (HNP)
+\newcommand{\seedbadsigscommonsuffix}{48} % seed (all algos): bad signatures flagged via a common suffix nonce bias (HNP)
+\newcommand{\seedbrokenkeyszerooffset}{7} % seed (all algos): keys recovered via a zero offset nonce bias (HNP)
+\newcommand{\seedbadsigszerooffset}{28} % seed (all algos): bad signatures flagged via a zero offset nonce bias (HNP)
+\newcommand{\seedbrokenkeyscommonoffset}{7} % seed (all algos): keys recovered via a common offset nonce bias (HNP)
+\newcommand{\seedbadsigscommonoffset}{28} % seed (all algos): bad signatures flagged via a common offset nonce bias (HNP)
+\newcommand{\seedecdsabrokenkeyshnponly}{44} % seed ECDSA: keys broken by the HNP lattice and no other attack
+\newcommand{\seedecdsabadsigshnponly}{773} % seed ECDSA: bad signatures of keys broken by the HNP lattice and no other attack
+\newcommand{\seedecdsabrokenkeysreuseonly}{8} % seed ECDSA: keys broken by intra-key nonce reuse and no other attack
+\newcommand{\seedecdsabadsigsreuseonly}{16} % seed ECDSA: bad signatures of keys broken by intra-key nonce reuse and no other attack
+\newcommand{\seedecdsabrokenkeysxkeyonly}{16} % seed ECDSA: keys broken by a cross-key shared nonce and no other attack
+\newcommand{\seedecdsabadsigsxkeyonly}{16} % seed ECDSA: bad signatures of keys broken by a cross-key shared nonce and no other attack
+\newcommand{\seedecdsabrokenkeyskeqdonly}{8} % seed ECDSA: keys broken by known-value nonce k = private key d and no other attack
+\newcommand{\seedecdsabadsigskeqdonly}{8} % seed ECDSA: bad signatures of keys broken by known-value nonce k = private key d and no other attack
+\newcommand{\seedecdsabrokenkeyskeqhonly}{8} % seed ECDSA: keys broken by known-value nonce k = message hash and no other attack
+\newcommand{\seedecdsabadsigskeqhonly}{8} % seed ECDSA: bad signatures of keys broken by known-value nonce k = message hash and no other attack
+\newcommand{\seedecdsabrokenkeyskeqqxonly}{8} % seed ECDSA: keys broken by known-value nonce k = public-key x-coordinate and no other attack
+\newcommand{\seedecdsabadsigskeqqxonly}{8} % seed ECDSA: bad signatures of keys broken by known-value nonce k = public-key x-coordinate and no other attack
+\newcommand{\seedecdsabrokenkeyskeqqyonly}{8} % seed ECDSA: keys broken by known-value nonce k = public-key y-coordinate and no other attack
+\newcommand{\seedecdsabadsigskeqqyonly}{8} % seed ECDSA: bad signatures of keys broken by known-value nonce k = public-key y-coordinate and no other attack
+\newcommand{\seedecdsabrokenkeysknownnonceonly}{32} % seed ECDSA: keys broken by the nonce equals a known value (k=d/h/Qx/Qy) and no other attack
+\newcommand{\seedecdsabadsigsknownnonceonly}{32} % seed ECDSA: bad signatures of keys broken by the nonce equals a known value (k=d/h/Qx/Qy) and no other attack
+\newcommand{\seedecdsabrokenkeyssmallnonceonly}{8} % seed ECDSA: keys broken by a small brute-forceable nonce and no other attack
+\newcommand{\seedecdsabadsigssmallnonceonly}{8} % seed ECDSA: bad signatures of keys broken by a small brute-forceable nonce and no other attack
+\newcommand{\seedecdsabrokenkeyssinglesigonly}{40} % seed ECDSA: keys broken by a single-signature break (k=d/h/Qx/Qy or a small nonce) and no other attack
+\newcommand{\seedecdsabadsigssinglesigonly}{40} % seed ECDSA: bad signatures of keys broken by a single-signature break (k=d/h/Qx/Qy or a small nonce) and no other attack
+\newcommand{\seedecdsabrokenkeyssmallprivatekeyonly}{0} % seed ECDSA: keys broken by a small private key and no other attack
+\newcommand{\seedecdsabadsigssmallprivatekeyonly}{0} % seed ECDSA: bad signatures of keys broken by a small private key and no other attack
+\newcommand{\seedschnorrbrokenkeyshnponly}{10} % seed Schnorr: keys broken by the HNP lattice and no other attack
+\newcommand{\seedschnorrbadsigshnponly}{40} % seed Schnorr: bad signatures of keys broken by the HNP lattice and no other attack
+\newcommand{\seedschnorrbrokenkeysreuseonly}{2} % seed Schnorr: keys broken by intra-key nonce reuse and no other attack
+\newcommand{\seedschnorrbadsigsreuseonly}{4} % seed Schnorr: bad signatures of keys broken by intra-key nonce reuse and no other attack
+\newcommand{\seedschnorrbrokenkeysxkeyonly}{4} % seed Schnorr: keys broken by a cross-key shared nonce and no other attack
+\newcommand{\seedschnorrbadsigsxkeyonly}{4} % seed Schnorr: bad signatures of keys broken by a cross-key shared nonce and no other attack
+\newcommand{\seedschnorrbrokenkeyskeqdonly}{0} % seed Schnorr: keys broken by known-value nonce k = private key d and no other attack
+\newcommand{\seedschnorrbadsigskeqdonly}{0} % seed Schnorr: bad signatures of keys broken by known-value nonce k = private key d and no other attack
+\newcommand{\seedschnorrbrokenkeyskeqhonly}{0} % seed Schnorr: keys broken by known-value nonce k = message hash and no other attack
+\newcommand{\seedschnorrbadsigskeqhonly}{0} % seed Schnorr: bad signatures of keys broken by known-value nonce k = message hash and no other attack
+\newcommand{\seedschnorrbrokenkeyskeqqxonly}{0} % seed Schnorr: keys broken by known-value nonce k = public-key x-coordinate and no other attack
+\newcommand{\seedschnorrbadsigskeqqxonly}{0} % seed Schnorr: bad signatures of keys broken by known-value nonce k = public-key x-coordinate and no other attack
+\newcommand{\seedschnorrbrokenkeyskeqqyonly}{0} % seed Schnorr: keys broken by known-value nonce k = public-key y-coordinate and no other attack
+\newcommand{\seedschnorrbadsigskeqqyonly}{0} % seed Schnorr: bad signatures of keys broken by known-value nonce k = public-key y-coordinate and no other attack
+\newcommand{\seedschnorrbrokenkeysknownnonceonly}{0} % seed Schnorr: keys broken by the nonce equals a known value (k=d/h/Qx/Qy) and no other attack
+\newcommand{\seedschnorrbadsigsknownnonceonly}{0} % seed Schnorr: bad signatures of keys broken by the nonce equals a known value (k=d/h/Qx/Qy) and no other attack
+\newcommand{\seedschnorrbrokenkeyssmallnonceonly}{2} % seed Schnorr: keys broken by a small brute-forceable nonce and no other attack
+\newcommand{\seedschnorrbadsigssmallnonceonly}{2} % seed Schnorr: bad signatures of keys broken by a small brute-forceable nonce and no other attack
+\newcommand{\seedschnorrbrokenkeyssinglesigonly}{2} % seed Schnorr: keys broken by a single-signature break (k=d/h/Qx/Qy or a small nonce) and no other attack
+\newcommand{\seedschnorrbadsigssinglesigonly}{2} % seed Schnorr: bad signatures of keys broken by a single-signature break (k=d/h/Qx/Qy or a small nonce) and no other attack
+\newcommand{\seedschnorrbrokenkeyssmallprivatekeyonly}{0} % seed Schnorr: keys broken by a small private key and no other attack
+\newcommand{\seedschnorrbadsigssmallprivatekeyonly}{0} % seed Schnorr: bad signatures of keys broken by a small private key and no other attack
+\newcommand{\seededdsabrokenkeyshnponly}{12} % seed EdDSA: keys broken by the HNP lattice and no other attack
+\newcommand{\seededdsabadsigshnponly}{48} % seed EdDSA: bad signatures of keys broken by the HNP lattice and no other attack
+\newcommand{\seededdsabrokenkeysreuseonly}{2} % seed EdDSA: keys broken by intra-key nonce reuse and no other attack
+\newcommand{\seededdsabadsigsreuseonly}{4} % seed EdDSA: bad signatures of keys broken by intra-key nonce reuse and no other attack
+\newcommand{\seededdsabrokenkeysxkeyonly}{4} % seed EdDSA: keys broken by a cross-key shared nonce and no other attack
+\newcommand{\seededdsabadsigsxkeyonly}{4} % seed EdDSA: bad signatures of keys broken by a cross-key shared nonce and no other attack
+\newcommand{\seededdsabrokenkeyskeqdonly}{2} % seed EdDSA: keys broken by known-value nonce k = private key d and no other attack
+\newcommand{\seededdsabadsigskeqdonly}{2} % seed EdDSA: bad signatures of keys broken by known-value nonce k = private key d and no other attack
+\newcommand{\seededdsabrokenkeyskeqhonly}{0} % seed EdDSA: keys broken by known-value nonce k = message hash and no other attack
+\newcommand{\seededdsabadsigskeqhonly}{0} % seed EdDSA: bad signatures of keys broken by known-value nonce k = message hash and no other attack
+\newcommand{\seededdsabrokenkeyskeqqxonly}{2} % seed EdDSA: keys broken by known-value nonce k = public-key x-coordinate and no other attack
+\newcommand{\seededdsabadsigskeqqxonly}{2} % seed EdDSA: bad signatures of keys broken by known-value nonce k = public-key x-coordinate and no other attack
+\newcommand{\seededdsabrokenkeyskeqqyonly}{2} % seed EdDSA: keys broken by known-value nonce k = public-key y-coordinate and no other attack
+\newcommand{\seededdsabadsigskeqqyonly}{2} % seed EdDSA: bad signatures of keys broken by known-value nonce k = public-key y-coordinate and no other attack
+\newcommand{\seededdsabrokenkeysknownnonceonly}{6} % seed EdDSA: keys broken by the nonce equals a known value (k=d/h/Qx/Qy) and no other attack
+\newcommand{\seededdsabadsigsknownnonceonly}{6} % seed EdDSA: bad signatures of keys broken by the nonce equals a known value (k=d/h/Qx/Qy) and no other attack
+\newcommand{\seededdsabrokenkeyssmallnonceonly}{2} % seed EdDSA: keys broken by a small brute-forceable nonce and no other attack
+\newcommand{\seededdsabadsigssmallnonceonly}{2} % seed EdDSA: bad signatures of keys broken by a small brute-forceable nonce and no other attack
+\newcommand{\seededdsabrokenkeyssinglesigonly}{8} % seed EdDSA: keys broken by a single-signature break (k=d/h/Qx/Qy or a small nonce) and no other attack
+\newcommand{\seededdsabadsigssinglesigonly}{8} % seed EdDSA: bad signatures of keys broken by a single-signature break (k=d/h/Qx/Qy or a small nonce) and no other attack
+\newcommand{\seededdsabrokenkeyssmallprivatekeyonly}{0} % seed EdDSA: keys broken by a small private key and no other attack
+\newcommand{\seededdsabadsigssmallprivatekeyonly}{0} % seed EdDSA: bad signatures of keys broken by a small private key and no other attack
+\newcommand{\seedbrokenkeyshnponly}{66} % seed (all algos): keys broken by the HNP lattice and no other attack
+\newcommand{\seedbadsigshnponly}{861} % seed (all algos): bad signatures of keys broken by the HNP lattice, no other attack
+\newcommand{\seedbrokenkeysreuseonly}{12} % seed (all algos): keys broken by intra-key nonce reuse and no other attack
+\newcommand{\seedbadsigsreuseonly}{24} % seed (all algos): bad signatures of keys broken by intra-key nonce reuse, no other attack
+\newcommand{\seedbrokenkeysxkeyonly}{24} % seed (all algos): keys broken by a cross-key shared nonce and no other attack
+\newcommand{\seedbadsigsxkeyonly}{24} % seed (all algos): bad signatures of keys broken by a cross-key shared nonce, no other attack
+\newcommand{\seedbrokenkeyskeqdonly}{10} % seed (all algos): keys broken by known-value nonce k = private key d and no other attack
+\newcommand{\seedbadsigskeqdonly}{10} % seed (all algos): bad signatures of keys broken by known-value nonce k = private key d, no other attack
+\newcommand{\seedbrokenkeyskeqhonly}{8} % seed (all algos): keys broken by known-value nonce k = message hash and no other attack
+\newcommand{\seedbadsigskeqhonly}{8} % seed (all algos): bad signatures of keys broken by known-value nonce k = message hash, no other attack
+\newcommand{\seedbrokenkeyskeqqxonly}{10} % seed (all algos): keys broken by known-value nonce k = public-key x-coordinate and no other attack
+\newcommand{\seedbadsigskeqqxonly}{10} % seed (all algos): bad signatures of keys broken by known-value nonce k = public-key x-coordinate, no other attack
+\newcommand{\seedbrokenkeyskeqqyonly}{10} % seed (all algos): keys broken by known-value nonce k = public-key y-coordinate and no other attack
+\newcommand{\seedbadsigskeqqyonly}{10} % seed (all algos): bad signatures of keys broken by known-value nonce k = public-key y-coordinate, no other attack
+\newcommand{\seedbrokenkeysknownnonceonly}{38} % seed (all algos): keys broken by the nonce equals a known value (k=d/h/Qx/Qy) and no other attack
+\newcommand{\seedbadsigsknownnonceonly}{38} % seed (all algos): bad signatures of keys broken by the nonce equals a known value (k=d/h/Qx/Qy), no other attack
+\newcommand{\seedbrokenkeyssmallnonceonly}{12} % seed (all algos): keys broken by a small brute-forceable nonce and no other attack
+\newcommand{\seedbadsigssmallnonceonly}{12} % seed (all algos): bad signatures of keys broken by a small brute-forceable nonce, no other attack
+\newcommand{\seedbrokenkeyssinglesigonly}{50} % seed (all algos): keys broken by a single-signature break (k=d/h/Qx/Qy or a small nonce) and no other attack
+\newcommand{\seedbadsigssinglesigonly}{50} % seed (all algos): bad signatures of keys broken by a single-signature break (k=d/h/Qx/Qy or a small nonce), no other attack
+\newcommand{\seedbrokenkeyssmallprivatekeyonly}{0} % seed (all algos): keys broken by a small private key and no other attack
+\newcommand{\seedbadsigssmallprivatekeyonly}{0} % seed (all algos): bad signatures of keys broken by a small private key, no other attack

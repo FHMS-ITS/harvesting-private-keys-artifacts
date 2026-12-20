@@ -1,0 +1,5 @@
+groups:
+  - name: attack-worker-histograms
+    rules:
+      - record: curve_bias_class:bn_attempt_duration_seconds_bucket:rate5m
+        expr: sum by (le, curve, bias_class) (rate(bn_attempt_duration_seconds_bucket[5m]))

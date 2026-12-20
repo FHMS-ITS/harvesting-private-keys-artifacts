@@ -1,0 +1,82 @@
+\newcommand{\prelimnumber}[1]{\todo{#1}}
+
+\newcommand{\cardanoslots}{195,380,806}
+\newcommand{\bitcoinblockheight}{962,840}
+\newcommand{\ethereumblockheight}{25,772,924}
+\newcommand{\solanaepochs}{11}
+
+\newcommand{\windowrecovered}{\todo{?}}
+
+\newcommand{\ourcutoff}{2026-08}
+\newcommand{\ourminbiasbits}{$6$\,($256$)}
+
+% Heninger, Durumeric, Wustrow, Halderman (USENIX Sec. 2012)
+\newcommand{\pwhdwhcutoff}{2012--04}                % Sec. 3.2: SSH DSA signature runs 2012-03-26 and 2012-04-01; the TLS certificate signatures came from the 2011-10 scan
+\newcommand{\pwhdwhsigs}{$\approx\!9.1$\,M\,(SSH)}  % Sec. 4.3, reported verbatim: "combined SSH DSA scans collected 9,114,925 signatures"
+\newcommand{\pwhdwhkeys}{$281$}                     % Sec. 4.3 "DSA signature weaknesses": 281 distinct DSA keys from 4,365 colliding signatures, on 105,728 hosts
+
+% Bos, Halderman, Heninger, Moore, Naehrig, Wustrow (FC 2014)
+\newcommand{\pwboscutoff}{2013--08}                 % Sec. 3.1: Bitcoin block 252,450, "all transactions up to mid-August 2013"
+\newcommand{\pwbossigs}{$47.1$\,M\,(BTC)}           % Sec. 4.1: 47,093,121 curve points extracted from Bitcoin signatures
+\newcommand{\pwboskeys}{$158$}                      % Sec. 4.1: 158 public keys with a repeated nonce
+
+% Courtois, Emirdag, Valsorda (ePrint 2014/848)
+\newcommand{\pwcourtoiscutoff}{n/r}                 % no scan cutoff stated; latest reported event is 2014-09-28 (Sec. 4.2), which is not a corpus bound
+\newcommand{\pwcourtoissigs}{n/r}                   % not reported
+\newcommand{\pwcourtoiskeys}{n/r}                   % Sec. 4.5: 148 reuse events classified; no count of recovered keys reported
+
+% Böck (ePrint 2015/262)
+\newcommand{\pwboeckcutoff}{n/r}                    % paper dated 2015-03-19 but it never dates the SKS dump it parses; a paper date is not a corpus cutoff
+\newcommand{\pwboecksigs}{n/r}                      % not reported
+\newcommand{\pwboeckkeys}{$1$}                      % Sec. 3: of ~350 duplicate-r hits, one real vulnerable DSA key
+
+% Valsorda (HITB 2014, slides)
+\newcommand{\pwvalsordacutoff}{n/r}                 % talk given 2014-10-15; the deck gives no corpus cutoff
+\newcommand{\pwvalsordasigs}{n/r}                   % deck notes "100M inputs in the blockchain" as context, not an analyzed count
+\newcommand{\pwvalsordakeys}{n/r}                   % duplicate-r recovery demonstrated on case studies; no count reported
+
+% Castellucci, Valsorda (HOPE XI 2016, slides)
+\newcommand{\pwsbmcutoff}{n/r}                      % talk given 2016-07-23; no corpus cutoff for the nonce analysis
+\newcommand{\pwsbmsigs}{n/r}                        % not reported
+\newcommand{\pwsbmkeys}{$\geq\!719$}                % "719 additional private keys exposed, 96532 nonces, chains as long as 7 hops"
+                                                    % -- additional to unquantified same-key reuse recoveries, hence a lower bound
+
+% Brengel, Rossow (RAID 2018)
+\newcommand{\pwbrengelcutoff}{2018--01}             % Sec. 4.4: block 506,071, mined 2018-01-25 16:04:14 UTC
+\newcommand{\pwbrengelsigs}{$647.1$\,M}             % Sec. 4.4: 647,110,920 signatures from P2PKH inputs
+\newcommand{\pwbrengelkeys}{$2,537$}                % Sec. 4.4: 2,537 of 4,433 keys that used a duplicate r
+
+% Breitner, Heninger (FC 2019)
+\newcommand{\pwbreitnercutoff}{2018--09}            % Sec. 5.1/6/8/9: BTC 2018-09-13, ETH 2018-09-17, Censys SSH to 2018-09-18, HTTPS to 2018-09-06
+\newcommand{\pwbreitnersigs}{$1.75$\,B\,(total)}    % sum of Sec. 5.1, 6, 7, 8, 9: 975.6M + 311.1M + 218.1M + 196.9M + 50.3M
+\newcommand{\pwbreitnerkeys}{$1,648$}
+\newcommand{\pwbreitnerbits}{$8$\,($256$)}          % Sec. 5.2: largest test searches nonces < 248 bits, i.e. 8 fixed bits
+\newcommand{\pwbreitnerneeded}{$41$}                % Sec. 5.2: using 41 signatures
+\newcommand{\pwbreitnerminrecovered}{$32$}          % Sec. 8: three SSH P-256 keys whose nonces shared a 32-bit suffix
+
+% Macchetti (ePrint 2023/305)
+\newcommand{\pwmacchetticutoff}{n/r}                % Sec. 4: scan of Bitcoin/Ethereum/TLS dumps, no cutoff given
+\newcommand{\pwmacchettisigs}{n/r}                  % not reported
+\newcommand{\pwmacchettikeys}{n/r}                  % Sec. 4: no keys from nonce relations; repeated nonces re-discovered, not counted
+
+% Rowe, Breitner, Heninger (AfricaCrypt 2023)
+\newcommand{\pwrowecutoff}{2022--05}                % Sec. 4: Bitcoin block 738,173 (May 2022)
+\newcommand{\pwrowesigs}{$2.14$\,B}                 % Sec. 4: dataset of 2.14 billion signatures
+\newcommand{\pwrowekeys}{$873$}                     % Sec. 5: 88,230 vulnerable signatures from 873 distinct keys
+
+% Bäumer, Brinkmann, Radoy, Schwenk, Somorovsky (CCS 2025)
+\newcommand{\pwbaeumercutoff}{n/r}                  % their signatures are lab-elicited and unbounded; the 2023-06 / 2025-01 dates are the public-key scrapes (out of scope, see table note)
+\newcommand{\pwbaeumersigs}{n/r}                    % Sec. 5.1: at least 10,000 nonces sampled per implementation, elicited in a lab setup; no total reported
+\newcommand{\pwbaeumerkeycorpus}{$31.6$\,M}         % Sec. 1/Table 2: 31,622,338 keys extracted across the two scrapes; the paper does not say
+                                                    % whether that figure is de-duplicated between them, so do not call it "distinct keys"
+\newcommand{\pwbaeumerkeys}{$0$}                    % Sec. 5.2: P-521 recovery demonstrated experimentally; no deployed keys recovered
+\newcommand{\pwbaeumershortkeys}{$98$}              % Abstract/Sec. 4.2: broken short keys in the deployed key corpus
+\newcommand{\pwbaeumerweakrandkeys}{$139$}          % Abstract/Sec. 4.2: keys generated from weak randomness
+\newcommand{\pwbaeumergcdkeys}{$149$}               % Abstract/Sec. 4.2: keys with common or small factors
+\newcommand{\pwbaeumerbits}{$9$\,($521$)}           % Sec. 5.1: upper 9 bits of PuTTY 0.80 P-521 nonces are zero
+\newcommand{\pwbaeumerneeded}{$58$}                 % Sec. 5.2: success probability > 0.5 from 58 signatures, always from 60
+
+% Jacquot, Donnet (FC 2026)
+\newcommand{\pwjacquotcutoff}{2024--06}             % Sec. 4: full history of six chains up to June 30, 2024
+\newcommand{\pwjacquotsigs}{n/r}                    % short paper; per-chain heights only in the long version
+\newcommand{\pwjacquotkeys}{$3,620$}                % Sec. 6: 3,605 within-chain, 3,620 when pooling all chains

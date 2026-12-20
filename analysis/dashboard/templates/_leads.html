@@ -1,0 +1,25 @@
+{% if leads %}
+<table class="leads-table">
+  <thead><tr>
+    <th>sig #</th><th>orient</th><th>target</th><th>input</th><th>len</th><th>nonce off</th><th>target off</th>
+  </tr></thead>
+  <tbody>
+  {% for l in leads %}
+    <tr>
+      <td class="num">{{ l['ordinal'] }}</td>
+      <td>{{ 'n−k' if l['flipped'] else 'k' }}</td>
+      <td>{{ l['target'] }}</td>
+      <td>{{ l['target_input'] or '' }}</td>
+      <td class="num">{{ l['length_bits'] }}</td>
+      <td class="num">{{ l['nonce_offset_bits'] }}</td>
+      <td class="num">{{ l['target_offset_bits'] }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if has_more %}
+<button type="button" class="expand-more" data-pubkey="{{ pubkey_hex }}" data-next="{{ page + 1 }}">more…</button>
+{% endif %}
+{% else %}
+<p class="muted">no leads</p>
+{% endif %}

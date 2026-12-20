@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Recovered keys{% endblock %}
+
+{% macro sorthead(col, label) %}
+  {% set cur = args.get('sort', 'pubkey') %}
+  {% set order = args.get('order', 'asc') %}
+  {% set nextorder = 'desc' if (cur == col and order == 'asc') else 'asc' %}
+  <th><a class="sort" href="{{ url_with(sort=col, order=nextorder, page=None) }}">{{ label }}{% if cur == col %} {{ '▲' if order == 'asc' else '▼' }}{% endif %}</a></th>
+{% endmacro %}
+
+{% macro state3(bc) %}
+  {% set cur = args.get('c_' ~ bc, '') %}
+  <span class="chip3" title="{{ bc }}">
+    <span class="chip-label">{{ cause_tag(bc) }}</span>
+    <label class="s-off"><input type="radio" name="c_{{ bc }}" value="" {{ 'checked' if cur not in ('req', 'exc') }}>·</label>
+    <label class="s-req"><input type="radio" name="c_{{ bc }}" value="req" {{ 'checked' if cur == 'req' }}>+</label>
+    <label class="s-exc"><input type="radio" name="c_{{ bc }}" value="exc" {{ 'checked' if cur == 'exc' }}>−</label>
+  </span>
+{% endmacro %}
+
+{% block content %}
+<form class="filters" method="get" action="{{ url_for('index') }}">
+  <input type="hidden" name="f" value="1">
+  <div class="filter-row">
+    <input type="search" name="q" value="{{ args.get('q', '') }}" placeholder="pubkey hex prefix">
+    <select name="source">
+      <option value="">all sources</option>
+      {% for s in sources %}<option value="{{ s }}" {{ 'selected' if args.get('source') == s }}>{{ s }}</option>{% endfor %}
+    </select>
+    <label class="exact"><input type="checkbox" name="exact" value="1" {{ 'checked' if flt.exact }}> exact (only the +'d causes)</label>
+    <label class="check"><input type="checkbox" name="review" value="1" {{ 'checked' if args.get('review') == '1' }}> review only</label>
+  </div>
+
+  <fieldset class="chips">
+    <legend>causes <span class="muted">(+ require · − exclude)</span></legend>
+    {% for bc in bias_classes %}{{ state3(bc) }}{% endfor %}
+  </fieldset>
+
+  <fieldset class="facets">
+    <legend>curve</legend>
+    {% for c in curves %}<label class="facet"><input type="checkbox" name="curve" value="{{ c }}" {{ 'checked' if c in args.getlist('curve') }}> {{ c }}</label>{% endfor %}
+  </fieldset>
+  <fieldset class="facets">
+    <legend>algo</legend>
+    {% for a in algos %}<label class="facet"><input type="checkbox" name="algo" value="{{ a }}" {{ 'checked' if a|string in args.getlist('algo') }}> {{ algo_name(a) }}</label>{% endfor %}
+  </fieldset>
+
+  <fieldset class="facets">
+    <legend>correlation</legend>
+    <select name="corr">
+      <option value="">no correlation filter</option>
+      <option value="rfc6979-last-nonce" {{ 'selected' if corr == 'rfc6979-last-nonce' }}>last nonce is RFC-6979</option>
+      <option value="privkey" {{ 'selected' if corr == 'privkey' }}>≥N-bit private-key correlation</option>
+    </select>
+    <input type="number" name="bits" min="1" value="{{ args.get('bits', '') }}" placeholder="bits" title="min bits for the private-key correlation filter">
+  </fieldset>
+
+  <div class="filter-actions">
+    <button type="submit">Filter</button>
+    <a class="clear" href="{{ url_for('index') }}">clear</a>
+  </div>
+</form>
+
+<p class="count">{{ total }} pubkey{{ '' if total == 1 else 's' }}{% if corr %} · correlation filter active{% endif %}</p>
+
+{% if rows %}
+<div class="scroll">
+<table class="keys">
+  <thead><tr>
+    {{ sorthead('pubkey', 'pubkey') }}
+    {{ sorthead('curve', 'curve') }}
+    {{ sorthead('algo', 'algo') }}
+    <th>sources</th>
+    <th>causes (per source)</th>
+    <th>largest correlation</th>
+    {{ sorthead('sig_total', 'sigs') }}
+  </tr></thead>
+  <tbody>
+  {% for r in rows %}
+    {% set pk = r['pubkey'] | hexstr %}
+    {% set first_scope = r['scope_ids'].split(',')[0] %}
+    <tr>
+      <td class="mono keycol">
+        <a href="{{ url_for('detail', scope_id=first_scope) }}">{{ pk }}</a>
+        <button type="button" class="copy" data-copy="{{ pk }}" aria-label="copy pubkey">⧉</button>
+      </td>
+      <td>{{ r['curve'] }}</td>
+      <td>{{ algo_name(r['algo']) }}</td>
+      <td class="sources">{% for s in r['sources'].split(',') %}<span class="badge badge-source">{{ s }}</span>{% endfor %}</td>
+      <td class="causes">
+        {% for src, tags in causes_by_pubkey.get(pk, {}).items() %}
+          <div class="src-causes">
+            <span class="src-name">{{ src }}</span>
+            {% for t in tags %}{{ m.cause_tag_badge(t['bias_class'], t['bias_size']) }}{% endfor %}
+          </div>
+        {% endfor %}
+      </td>
+      <td class="corr">
+        {% set c = top_corr.get(pk) %}
+        {% if c %}
+          <div class="corr-top">
+            <span class="corr-len">{{ c.lead['length_bits'] }}b</span>
+            <span class="corr-target">{{ c.lead['target'] }}{% if c.lead['target_input'] %}·{{ c.lead['target_input'] }}{% endif %}</span>
+            <span class="corr-orient" title="nonce orientation">{{ 'n−k' if c.lead['flipped'] else 'k' }}</span>
+          </div>
+          <details class="align">
+            <summary>align</summary>
+            <div class="align-row"><span class="align-label">nonce</span><code class="align-hex">{{ c.align.nonce_hex }}</code></div>
+            {% if c.align.target_hex is not none %}
+            <div class="align-row"><span class="align-label">target</span><code class="align-hex">{{ c.align.target_hex }}</code></div>
+            {% else %}
+            <div class="align-note muted">target bytes pending rebuild · offsets nonce {{ c.align.nonce_offset_bits }} / target {{ c.lead['target_offset_bits'] }}, len {{ c.lead['length_bits'] }} bits</div>
+            {% endif %}
+          </details>
+          <button type="button" class="expand" data-pubkey="{{ pk }}" aria-expanded="false">all leads ▾</button>
+          <div class="leads-slot" id="leads-{{ pk }}" hidden></div>
+        {% else %}
+          <span class="muted">—</span>
+        {% endif %}
+      </td>
+      <td class="num">{{ r['sig_total'] }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<nav class="pager">
+  {% if page > 0 %}<a href="{{ url_with(page=page-1) }}">← prev</a>{% else %}<span class="muted">← prev</span>{% endif %}
+  <span>page {{ page + 1 }} of {{ pages }}</span>
+  {% if page + 1 < pages %}<a href="{{ url_with(page=page+1) }}">next →</a>{% else %}<span class="muted">next →</span>{% endif %}
+</nav>
+{% else %}
+<p class="empty">No keys match.</p>
+{% endif %}
+{% endblock %}

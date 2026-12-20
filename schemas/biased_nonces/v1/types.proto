@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package biased_nonces.v1;
+
+option go_package = "bn/schemas/gen/go/biased_nonces/v1;biased_noncesv1";
+
+enum Curve {
+  CURVE_UNSPECIFIED = 0;
+  CURVE_SECP256K1 = 1;
+  CURVE_SECP256R1 = 2;
+  CURVE_SECP384R1 = 3;
+  CURVE_SECP521R1 = 4;
+  CURVE_BRAINPOOLP256R1 = 5 [deprecated = true];
+  CURVE_BRAINPOOLP384R1 = 6 [deprecated = true];
+  CURVE_BRAINPOOLP512R1 = 7 [deprecated = true];
+  CURVE_EDWARDS25519 = 8;
+  CURVE_EDWARDS448 = 9;
+}
+
+enum Algo {
+  ALGO_UNSPECIFIED = 0;
+  ALGO_ECDSA = 1;
+  ALGO_SCHNORR = 2;
+  ALGO_EDDSA = 3;
+}
+
+enum KeyState {
+  KEY_STATE_UNSPECIFIED = 0;
+  KEY_STATE_ACTIVE = 1;
+  KEY_STATE_BROKEN_DUPNONCE = 2;
+  KEY_STATE_BROKEN_HNP = 3;
+  KEY_STATE_BROKEN_KEQUALD = 4;
+  KEY_STATE_BROKEN_SHAREDNONCE = 5;
+  KEY_STATE_BROKEN_SMALLNONCE = 6;
+  KEY_STATE_BROKEN_NONCE_IS_HASH = 7;
+  KEY_STATE_BROKEN_KEQUALQX = 8;
+  KEY_STATE_BROKEN_KEQUALQY = 9;
+  KEY_STATE_BROKEN_SMALL_PRIVATEKEY = 10;
+}
+
+enum Outcome {
+  OUTCOME_UNSPECIFIED = 0;
+  OUTCOME_SUCCESS = 1;
+  OUTCOME_FAILURE = 2;
+  OUTCOME_ERROR = 3;
+}
+
+enum BiasType {
+  BIAS_TYPE_UNSPECIFIED = 0;
+  BIAS_TYPE_ZERO = 1;
+  BIAS_TYPE_COMMON = 2;
+}
+
+message Signature {
+  bytes msg_hash = 1;
+  bytes r = 2;
+  bytes s = 3;
+  map<string, string> metadata = 4;
+  bytes eddsa_nonce_hash = 5;
+}

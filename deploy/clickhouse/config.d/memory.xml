@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+
+<clickhouse>
+    <max_server_memory_usage>214748364800</max_server_memory_usage>
+</clickhouse>

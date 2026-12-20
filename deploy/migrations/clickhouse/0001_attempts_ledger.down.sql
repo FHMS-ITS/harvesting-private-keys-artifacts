@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS bn.attempts_ledger;
+DROP DATABASE IF EXISTS bn;

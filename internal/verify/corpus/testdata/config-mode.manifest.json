@@ -1,0 +1,123 @@
+{
+  "schema": "bn.verify-case-manifest/v1",
+  "description": "Cases the config-mode scheduler (config/attack-params.json) can complete. Brainpool is out of scope (no cells); Ed448 has no offset block.",
+  "expect_total": 112,
+  "exclude": [
+    {
+      "id": "synth-failure-brainpoolP256r1-ecdsa",
+      "reason": "brainpoolP256r1 is not configured: 0 cells scheduled, so the negative control would be vacuous"
+    },
+    {
+      "id": "synth-failure-brainpoolP384r1-ecdsa",
+      "reason": "brainpoolP384r1 is not configured: 0 cells scheduled, so the negative control would be vacuous"
+    },
+    {
+      "id": "synth-failure-brainpoolP512r1-ecdsa",
+      "reason": "brainpoolP512r1 is not configured: 0 cells scheduled, so the negative control would be vacuous"
+    },
+    {
+      "id": "synth-offset-edwards448-eddsa-zero-offset-o48-n8",
+      "reason": "EDWARDS448 has no offset block in config/attack-params.json: no EHNP cell is scheduled"
+    },
+    {
+      "id": "synth-offset-edwards448-eddsa-common-offset-o48-n8",
+      "reason": "EDWARDS448 has no offset block in config/attack-params.json: no EHNP cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP256r1-ecdsa-zero-prefix-n4",
+      "reason": "brainpoolP256r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP256r1-ecdsa-zero-prefix-n8",
+      "reason": "brainpoolP256r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP256r1-ecdsa-zero-suffix-n4",
+      "reason": "brainpoolP256r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP256r1-ecdsa-zero-suffix-n8",
+      "reason": "brainpoolP256r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP256r1-ecdsa-common-prefix-n4",
+      "reason": "brainpoolP256r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP256r1-ecdsa-common-prefix-n8",
+      "reason": "brainpoolP256r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP256r1-ecdsa-common-suffix-n4",
+      "reason": "brainpoolP256r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP256r1-ecdsa-common-suffix-n8",
+      "reason": "brainpoolP256r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP384r1-ecdsa-zero-prefix-n4",
+      "reason": "brainpoolP384r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP384r1-ecdsa-zero-prefix-n8",
+      "reason": "brainpoolP384r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP384r1-ecdsa-zero-suffix-n4",
+      "reason": "brainpoolP384r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP384r1-ecdsa-zero-suffix-n8",
+      "reason": "brainpoolP384r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP384r1-ecdsa-common-prefix-n4",
+      "reason": "brainpoolP384r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP384r1-ecdsa-common-prefix-n8",
+      "reason": "brainpoolP384r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP384r1-ecdsa-common-suffix-n4",
+      "reason": "brainpoolP384r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP384r1-ecdsa-common-suffix-n8",
+      "reason": "brainpoolP384r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP512r1-ecdsa-zero-prefix-n4",
+      "reason": "brainpoolP512r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP512r1-ecdsa-zero-prefix-n8",
+      "reason": "brainpoolP512r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP512r1-ecdsa-zero-suffix-n4",
+      "reason": "brainpoolP512r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP512r1-ecdsa-zero-suffix-n8",
+      "reason": "brainpoolP512r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP512r1-ecdsa-common-prefix-n4",
+      "reason": "brainpoolP512r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP512r1-ecdsa-common-prefix-n8",
+      "reason": "brainpoolP512r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP512r1-ecdsa-common-suffix-n4",
+      "reason": "brainpoolP512r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    },
+    {
+      "id": "synth-success-brainpoolP512r1-ecdsa-common-suffix-n8",
+      "reason": "brainpoolP512r1 is not configured in config/attack-params.json: no lattice cell is scheduled"
+    }
+  ]
+}

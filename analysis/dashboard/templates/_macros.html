@@ -1,0 +1,22 @@
+{% macro hexcell(value, secret=false) %}
+  {%- set full = value | hexstr -%}
+  {%- if full -%}
+    <span class="mono hex{% if secret %} secret{% endif %}" title="{{ full }}">{{ value | truncate_hex }}</span>
+    <button type="button" class="copy" data-copy="{{ full }}" aria-label="copy full value">⧉</button>
+  {%- else -%}
+    <span class="muted">—</span>
+  {%- endif -%}
+{% endmacro %}
+
+{% macro cause(class_code) %}
+  <span class="badge {{ cause_badge(class_code) }}">{{ cause_name(class_code) }}</span>
+{% endmacro %}
+
+{% macro bias(bias_class) %}
+  <span class="badge {{ bias_badge(bias_class) }}">{{ bias_class }}</span>
+{% endmacro %}
+
+{% macro cause_tag_badge(bias_class, bias_size) %}
+  {%- set size = bias_size_label(bias_size) -%}
+  <span class="badge {{ bias_badge(bias_class) }}">{{ cause_tag(bias_class) }}{% if size %} · {{ size }}{% endif %}</span>
+{%- endmacro %}

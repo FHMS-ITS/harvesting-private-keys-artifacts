@@ -1,0 +1,344 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: pipeline-health
+    folder: Biased Nonces
+    interval: 60s
+    rules:
+      - uid: bn-validator-reject-spike
+        title: Validator reject spike
+        condition: A
+        for: 5m
+        noDataState: NoData
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: sum(rate(bn_validator_reject_total[5m])) > 1
+        annotations:
+          summary: ingest API rejecting more than 1 bundle/s sustained for 5 minutes
+          description: A spike in validator rejects usually means a misbehaving extractor or a schema drift on an extractor's source. Drill down with the API dashboard's reject-by-reason panel.
+        labels:
+          severity: warning
+
+      - uid: bn-attempt-error-rate-high
+        title: Attempt error rate high
+        condition: A
+        for: 5m
+        noDataState: NoData
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: |
+                sum(rate(bn_attempt_outcome_total{outcome="OUTCOME_ERROR"}[5m]))
+                /
+                sum(rate(bn_attempt_outcome_total[5m]))
+                > 0.05
+        annotations:
+          summary: attack-worker fleet is erroring on more than 5% of attempts for 5+ minutes
+          description: Check the attack-worker dashboard's outcome-by-reduction panel for the failing slice. ERROR means a reduction errored or a job hit the per-delivery dispatch deadline; jobs with malformed embedded signatures are dropped onto bn_worker_invalid_job_dropped_total instead.
+        labels:
+          severity: warning
+
+      - uid: bn-pg-pool-utilisation-high
+        title: PG connection-pool utilisation high
+        condition: A
+        for: 5m
+        noDataState: NoData
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: bn_pg_pool_in_use / bn_pg_pool_max > 0.8
+        annotations:
+          summary: a bn process has used more than 80% of its PostgreSQL connection pool for 5+ minutes
+          description: A saturated pgxpool back-pressures every ingest/result transaction. Check bn_pg_pool_wait_total for rising acquire-waits and the Postgres lock/slow-query picture; raise the pool size or shed load.
+        labels:
+          severity: warning
+
+      - uid: bn-attempts-write-error-rate-high
+        title: Attempts write error rate high
+        condition: A
+        for: 1m
+        noDataState: NoData
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 60, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: |
+                sum(rate(bn_attempts_write_error_total[1m]))
+                /
+                sum(rate(bn_attempt_written_total[1m]))
+                > 0.01
+        annotations:
+          summary: bn.keys/bn.key_break_class break settles are failing on more than 1% of attempts settled for 1+ minute
+          description: Inspect bn_attempts_write_error_total by reason (insert vs context_canceled) and the Postgres server logs. Failed break settles redeliver, so watch the attack.result queue depth alongside.
+        labels:
+          severity: warning
+
+      - uid: bn-recovery-dropped
+        title: Recovery dropped at validation
+        condition: A
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: |
+                sum(increase(bn_recovery_dropped_total[5m])) > 0
+        annotations:
+          summary: a genuine key RECOVERY was dropped at the result-handler validation boundary
+          description: A SUCCESS result was rejected at validation. See bn_recovery_dropped_total by reason for the offending field, and the result-handler logs for the full message + recovered key. This is a worker↔handler version skew — redeploy the workers to HEAD and re-attack the affected axis (bn schedule --reset). No recovery is permanently lost (the signatures are durable in bn.signatures), but HNP findings stop until it is fixed.
+        labels:
+          severity: critical
+
+      - uid: bn-dispatch-shard-failed
+        title: Dispatch shard isolated (persistent)
+        condition: A
+        for: 15m
+        noDataState: OK
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: |
+                sum(rate(bn_schedule_dispatch_shard_failed_total[5m])) > 0
+        annotations:
+          summary: a schedule-dispatch shard has been failing (isolated) continuously for 15m, a silent coverage gap
+          description: The dispatcher is isolating a per-shard fault every cycle. The fleet keeps running on the other shards, but the failing shard's axes are skipped, so that key's windows are NOT reaching attack.scheduled (silent coverage loss, the one case the self-healing trades away). Check the schedule-dispatch WARN logs for the shard + err. Usual causes are an axis whose source has no bn.sources orientation (register the source), a claim aborted by its 10s timeout, a cursor that was never reconciled (dispatched_through_seq=0 with last_scheduled>0 - run bn backfill-dispatch-cursor), or Postgres unreachable (every shard fails at once). It does NOT self-heal - the axis re-fails until repaired. (A single un-buildable WINDOW - a signature deleted after scheduling - is NOT this - it is skipped per-job and self-heals, see bn-dispatch-poison-window.)
+        labels:
+          severity: warning
+
+      - uid: bn-dispatch-poison-window
+        title: Dispatch poison window skipped
+        condition: A
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: |
+                sum(rate(bn_schedule_dispatch_poison_window_total[5m])) by (source) > 0
+        annotations:
+          summary: schedule-dispatch is dropping stale (un-buildable) windows for 5m — a source is dropping signatures under live schedules
+          description: The dispatcher dropped one or more windows whose slide pool was shorter than the window's signature_count — a signature was deleted (dedup/purge) AFTER the window was scheduled, so the stale window could not be embedded. It drops only the stale windows (keeping the buildable siblings, not failing the whole shard) and the cursor advances past them, so it self-heals — but a sustained non-zero rate for a source means signatures are being removed out from under live schedules. Check the schedule-dispatch WARN "dropped stale windows from a dispatch job" logs for the key_id + source + stale_windows count. Distinct from bn-dispatch-shard-failed (a whole-shard isolate for an integrity violation or store fault).
+        labels:
+          severity: warning
+
+      - uid: bn-scheduled-queue-growing
+        title: Scheduled queue growing
+        condition: A
+        for: 10m
+        noDataState: NoData
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: deriv(sum(rabbitmq_queue_messages_ready{queue=~"attack\\.scheduled(\\.\\d+)?"})[10m:1m]) > 0
+        annotations:
+          summary: attack.scheduled ready-message depth (all shards) has been increasing for the last 10 minutes
+          description: attack.scheduled ready-depth (summed across all feed shards) is rising. Each shard is bounded by a reject-publish byte cap, so it can NO LONGER grow to the vm_memory_high_watermark and block publishers — it fills to the cap (fed, healthy) and plateaus, with the schedule-dispatch worker backpressuring (its publish nacks, so it pauses and leaves axes in bn.pending_schedule). A sustained 10m rise that stays below the cap usually just means the dispatcher is ramping after a lull; a fleet that genuinely can't keep up shows as a growing bn.pending_schedule backlog, not runaway queue growth. Check attack-worker health (consumer count + outcome panels) and scale the fleet.
+        labels:
+          severity: warning
+
+      - uid: bn-result-queue-growing
+        title: Result queue growing
+        condition: A
+        for: 10m
+        noDataState: NoData
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: deriv(sum(rabbitmq_queue_messages_ready{queue=~"attack\\.result(\\.\\d+)?"})[10m:1m]) > 0
+        annotations:
+          summary: attack.result ready-message depth (all shards) has been increasing for the last 10 minutes
+          description: attack.result ready-depth (summed across all result shards) is rising — the result-handlers are draining slower than the fleet produces results. The result path is deliberately UNCAPPED (transient, RAM-resident), so this alert is its only guard against an unbounded on-broker backlog, which degrades the shared broker and starves the FEED. Common cause is a correlated ClickHouse transient stalling every handler at once (bn_attempts_write_error_total, the handler logs). Remediation is to SCALE UP bn-result-handler replicas (drain the downstream) — NEVER cap or throttle the fleet.
+        labels:
+          severity: warning
+
+      - uid: bn-host-oom-imminent
+        title: Host memory headroom low (OOM imminent)
+        condition: A
+        for: 5m
+        noDataState: NoData
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: 100 * node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 10
+        annotations:
+          summary: a host has under 10% available memory for 5+ minutes
+          description: The box is close to OOM-killing processes. On a worker box that means losing attack-worker instances mid-reduction; on the controller it threatens Postgres/RabbitMQ. Check the Operator Overview "Memory available % by host" panel, then reduce per-box worker scale (ATTACK_WORKER_MEMORY / --scale) or move load off the box.
+        labels:
+          severity: warning
+
+      - uid: bn-host-disk-low
+        title: Host disk headroom low
+        condition: A
+        for: 5m
+        noDataState: NoData
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: |
+                min by (host) (
+                  100 * node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs|fuse.*"}
+                  / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs|fuse.*"}
+                ) < 10
+        annotations:
+          summary: a host has under 10% free disk on its fullest real filesystem for 5+ minutes
+          description: A full disk wedges Postgres (WAL), RabbitMQ (message store) or Prometheus (TSDB). Check the Operator Overview "Disk available % by host" panel and free space or grow the volume; on the controller the DATA_DIR mount is the usual culprit.
+        labels:
+          severity: warning
+
+      - uid: bn-queue-consumers-zero
+        title: Queue stalled (backlog with no consumers)
+        condition: A
+        for: 2m
+        noDataState: NoData
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 120, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: rabbitmq_queue_messages_ready > 0 and on(vhost, queue) rabbitmq_queue_consumers == 0
+        annotations:
+          summary: a queue has a ready backlog but no consumers for 2+ minutes
+          description: Messages are waiting with nothing draining them. Identify the queue from the alert's queue label — attack.scheduled means the worker fleet is down/disconnected, sig.ingest the ingest-worker, attack.result the result-handler. Check that service's health and AMQP connection.
+        labels:
+          severity: critical
+
+      - uid: bn-eth-extractor-auth-digest-broken
+        title: EVM extractor auth-digest possibly broken (no verified auths)
+        condition: A
+        for: 30m
+        noDataState: OK
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: |
+                sum(rate(ethereum_extractor_extracted_total{kind=~"auth7702_.*"}[15m])) > 0
+                and
+                sum(rate(ethereum_extractor_extracted_total{kind="auth7702_verified"}[15m])) == 0
+        annotations:
+          summary: EVM extractor is emitting EIP-7702 auth sigs but none verify (auth7702_verified rate is 0)
+          description: Likely a systematic auth-digest / RLP-parse regression — the only external oracle for auth-digest correctness (get_code Match) has flatlined while auths are still emitted. Inspect a recent type-4 block against extractors/ethereum/src/auth7702.rs. Corpus attribution for auth sigs may be wrong until resolved.
+        labels:
+          severity: warning
+
+      - uid: bn-eth-extractor-auth-unrecoverable
+        title: EVM extractor auth signatures failing to recover
+        condition: A
+        for: 15m
+        noDataState: OK
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: sum(rate(ethereum_extractor_skipped_total{reason="auth_unrecoverable"}[15m])) > 0.5
+        annotations:
+          summary: EVM extractor auth_unrecoverable skips sustained above 0.5/s for 15m
+          description: A steady stream of EIP-7702 auths that don't recover suggests a systematic auth-digest bug rather than isolated on-chain junk. Cross-check against bn-eth-extractor-auth-digest-broken and inspect a failing auth (the skip WARN carries raw parity, auth_index, txid).
+        labels:
+          severity: warning
+
+      - uid: bn-eth-extractor-unsupported-envelope
+        title: EVM extractor hit an unsupported (future) tx envelope
+        condition: A
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 3600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: sum(rate(ethereum_extractor_skipped_total{reason="unsupported_envelope"}[1h])) > 0
+        annotations:
+          summary: EVM extractor is skipping a transaction envelope type it can't classify
+          description: A new EIP transaction type has appeared that extractors/ethereum/src/classify.rs has no arm for. Its signatures are being skipped (not mis-attributed, and the stream keeps flowing) — add a classify arm for the new type to capture them.
+        labels:
+          severity: warning
+
+      - uid: bn-shared-pot-ceiling-pinned
+        title: Shared-pot controller pinned at the ingest ceiling
+        condition: A
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: max(pot_controller_ceiling_pinned) == 1
+        annotations:
+          summary: shared-pot controller has been pinned at the rate ceiling for 5+ minutes
+          description: The dynamic shared-pot controller cannot raise the pot rate any further — the single-process bn-ingest-worker is saturated and is now the pipeline bottleneck (fresh-ingest fan-out feeds the fleet, so this caps fleet utilisation). The fix is to scale ingest — partition ingest_seq and run competing sig.ingest consumers — NOT to raise the ceiling.
+        labels:
+          severity: warning

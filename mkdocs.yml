@@ -1,0 +1,101 @@
+site_name: Biased Nonces
+site_description: ECDSA biased-nonce attack tooling — architecture, references, conventions
+site_dir: site
+docs_dir: docs
+
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: info
+    absolute_links: info
+    unrecognized_links: info
+    anchors: warn
+
+theme:
+  name: material
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+plugins:
+  - search
+  - include-markdown
+
+nav:
+  - Home: index.md
+  - Architecture:
+      - Overview: architecture/overview.md
+  - Reference:
+      - Constants: reference/constants.md
+      - Schemas: reference/schemas.md
+      - Database: reference/database.md
+      - Read-side analysis: reference/analysis.md
+      - Analysis dashboard: reference/dashboard.md
+      - Migrations: reference/migrations.md
+      - CLI: reference/cli.md
+      - Attack worker (math + FFI): reference/attack-worker.md
+      - Attack-params calibrator: reference/calibrate.md
+      - Attack-engine findings (benchmarks + rejected approaches): reference/attack-engine-findings.md
+      - Observability: reference/observability.md
+      - Backfill: reference/backfill.md
+      - Pipeline verification: reference/verify-pipeline.md
+      - Experiments (on-demand dispatch): reference/experiment.md
+      - Pipeline reset: reference/purge.md
+      - Operator runbook: reference/runbook.md
+  - Extractors:
+      - Overview: extractors/overview.md
+      - Bitcoin: extractors/bitcoin.md
+      - Ethereum: extractors/ethereum.md
+      - DNSSEC: extractors/dnssec.md
+      - OpenINTEL: extractors/openintel.md
+      - TLS: extractors/tls.md
+      - PyPI: extractors/pypi.md
+      - APK: extractors/apk.md
+      - Git: extractors/git.md
+      - Solana: extractors/solana.md
+      - Cardano: extractors/cardano.md
+  - Glossary: glossary.md
+  - Mathematical facts: math.md

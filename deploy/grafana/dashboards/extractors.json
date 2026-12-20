@@ -1,0 +1,226 @@
+{
+  "uid": "bn-extractors",
+  "title": "Extractors",
+  "tags": ["biased-nonces", "extractors"],
+  "schemaVersion": 39,
+  "version": 2,
+  "time": {"from": "now-6h", "to": "now"},
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "gridPos": {"h": 3, "w": 24, "x": 0, "y": 0},
+      "options": {
+        "mode": "markdown",
+        "content": "### Signature-extractor throughput\nEach extractor reads a chain and submits verified signatures to `bn api`. Panels below cover the **cardano** (`cardano_extractor_*`), **ethereum** (`ethereum_extractor_*`, one process per EVM chain — the `chain` label keeps ethereum/gnosis/polygon/bsc separable), and **bitcoin** (`bitcoin_extractor_*`) extractors; the solana panels are added as that extractor gains a `/metrics` endpoint. **keys/s** = distinct pubkey `Bundle`s submitted (a throughput proxy that double-counts a key across blocks); **sigs/s** = verified signatures extracted. A flat line while an extractor is running (check its logs) means it has reached the chain tip and is idle-polling for new blocks."
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Cardano — keys/s",
+      "description": "rate(cardano_extractor_bundles_submitted_total): per-pubkey Bundles submitted to bn api per second (one pubkey each). A submitted-count throughput proxy, not distinct keys.",
+      "gridPos": {"h": 5, "w": 8, "x": 0, "y": 3},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "green"}}},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "colorMode": "value", "graphMode": "area", "textMode": "value", "justifyMode": "auto"},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum(rate(cardano_extractor_bundles_submitted_total[5m]))", "legendFormat": "keys/s"}
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Cardano — sigs/s",
+      "description": "rate(cardano_extractor_sigs_extracted_total): verified Ed25519 signatures extracted per second, summed over all source populations (tx_vkey, tx_bootstrap, byron_tx, opcert, kes_leaf, byron_block, byron_dlgcert).",
+      "gridPos": {"h": 5, "w": 8, "x": 8, "y": 3},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "blue"}}},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "colorMode": "value", "graphMode": "area", "textMode": "value", "justifyMode": "auto"},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum(rate(cardano_extractor_sigs_extracted_total[5m]))", "legendFormat": "sigs/s"}
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Cardano — blocks/s",
+      "description": "rate(cardano_extractor_blocks_decoded_total): blocks successfully decoded and extracted per second. Flat-at-zero while sigs/s is non-zero would be a decode regression.",
+      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 3},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "purple"}}},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "colorMode": "value", "graphMode": "area", "textMode": "value", "justifyMode": "auto"},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum(rate(cardano_extractor_blocks_decoded_total[5m]))", "legendFormat": "blocks/s"}
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Cardano — throughput (keys/s, sigs/s)",
+      "description": "keys/s (bundles submitted) and sigs/s (signatures extracted) over time. In steady tip-following the two track the corpus's sigs-per-key ratio; a backfill catch-up runs both far higher until the frontier is reached.",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "custom": {"drawStyle": "line", "fillOpacity": 10}}},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum(rate(cardano_extractor_bundles_submitted_total[5m]))", "legendFormat": "keys/s"},
+        {"refId": "B", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum(rate(cardano_extractor_sigs_extracted_total[5m]))", "legendFormat": "sigs/s"}
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Cardano — sigs/s by source population",
+      "description": "rate(cardano_extractor_sigs_extracted_total) split by kind. Confirms the two era-specific populations most likely to silently drop out on a wire-format change — byron_tx and kes_leaf — stay non-zero.",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "custom": {"drawStyle": "line", "fillOpacity": 10, "stacking": {"mode": "normal"}}}},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum by (kind) (rate(cardano_extractor_sigs_extracted_total[5m]))", "legendFormat": "{{kind}}"}
+      ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Ethereum — keys/s",
+      "description": "rate(ethereum_extractor_bundles_submitted_total): per-pubkey Bundles submitted to bn api per second (one pubkey each), summed over all chains driven. A submitted-count throughput proxy, not distinct keys.",
+      "gridPos": {"h": 5, "w": 8, "x": 0, "y": 16},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "green"}}},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "colorMode": "value", "graphMode": "area", "textMode": "value", "justifyMode": "auto"},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum(rate(ethereum_extractor_bundles_submitted_total[5m]))", "legendFormat": "keys/s"}
+      ]
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Ethereum — sigs/s",
+      "description": "rate(ethereum_extractor_extracted_total): verified ECDSA signatures extracted per second (outer tx + EIP-7702 inner auth), summed over all chains and kinds.",
+      "gridPos": {"h": 5, "w": 8, "x": 8, "y": 16},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "blue"}}},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "colorMode": "value", "graphMode": "area", "textMode": "value", "justifyMode": "auto"},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum(rate(ethereum_extractor_extracted_total[5m]))", "legendFormat": "sigs/s"}
+      ]
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "Ethereum — verify mismatches (5m)",
+      "description": "increase(ethereum_extractor_mismatch_total[5m]): address-derivation verification failures — an RLP/sighash-arm bug or RPC corruption. Expected flat at 0; any non-zero value halts the block and warrants investigation, not normalisation.",
+      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 16},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 1}]}}},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "colorMode": "background", "graphMode": "none", "textMode": "value", "justifyMode": "auto"},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum(increase(ethereum_extractor_mismatch_total[5m]))", "legendFormat": "mismatches"}
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Ethereum — throughput by chain (keys/s, sigs/s)",
+      "description": "keys/s (bundles submitted) and sigs/s (signatures extracted) over time, split by chain. In steady tip-following the two track the corpus's sigs-per-key ratio; a backfill catch-up (--start-block) runs both far higher until the tip is reached.",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 21},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "custom": {"drawStyle": "line", "fillOpacity": 10}}},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum by (chain) (rate(ethereum_extractor_bundles_submitted_total[5m]))", "legendFormat": "{{chain}} keys/s"},
+        {"refId": "B", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum by (chain) (rate(ethereum_extractor_extracted_total[5m]))", "legendFormat": "{{chain}} sigs/s"}
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Ethereum — sigs/s by kind",
+      "description": "rate(ethereum_extractor_extracted_total) split by kind (outer_tx, auth7702). Confirms EIP-7702 inner-authorisation extraction (auth7702) — the population most likely to silently drop out on a typed-tx-layout change — stays visible once 7702 txs appear on-chain.",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 21},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "custom": {"drawStyle": "line", "fillOpacity": 10, "stacking": {"mode": "normal"}}}},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum by (kind) (rate(ethereum_extractor_extracted_total[5m]))", "legendFormat": "{{kind}}"}
+      ]
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Bitcoin — keys/s",
+      "description": "rate(bitcoin_extractor_bundles_submitted_total): per-pubkey Bundles submitted to bn api per second (one pubkey each). A submitted-count throughput proxy, not distinct keys.",
+      "gridPos": {"h": 5, "w": 6, "x": 0, "y": 29},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "green"}}},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "colorMode": "value", "graphMode": "area", "textMode": "value", "justifyMode": "auto"},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum(rate(bitcoin_extractor_bundles_submitted_total[5m]))", "legendFormat": "keys/s"}
+      ]
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "Bitcoin — sigs/s",
+      "description": "rate(bitcoin_extractor_signatures_submitted_total): verified ECDSA + Schnorr signatures attributed and submitted per second.",
+      "gridPos": {"h": 5, "w": 6, "x": 6, "y": 29},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "blue"}}},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "colorMode": "value", "graphMode": "area", "textMode": "value", "justifyMode": "auto"},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum(rate(bitcoin_extractor_signatures_submitted_total[5m]))", "legendFormat": "sigs/s"}
+      ]
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "Bitcoin — blocks/s",
+      "description": "rate(bitcoin_extractor_blocks_processed_total): canonical blocks extracted and submitted per second. Flat-at-zero while sigs/s is non-zero would be a processing regression.",
+      "gridPos": {"h": 5, "w": 6, "x": 12, "y": 29},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "purple"}}},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "colorMode": "value", "graphMode": "area", "textMode": "value", "justifyMode": "auto"},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum(rate(bitcoin_extractor_blocks_processed_total[5m]))", "legendFormat": "blocks/s"}
+      ]
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "Bitcoin — reorgs (5m)",
+      "description": "increase(bitcoin_extractor_reorg_events_total[5m]): ring-buffer divergence events triggering additive re-extraction. Occasional shallow reorgs are normal for bitcoin; a sustained spike means chain instability or a re-extraction storm (not data loss — dedup absorbs the re-emits).",
+      "gridPos": {"h": 5, "w": 6, "x": 18, "y": 29},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "orange"}}},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "colorMode": "value", "graphMode": "area", "textMode": "value", "justifyMode": "auto"},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum(increase(bitcoin_extractor_reorg_events_total[5m]))", "legendFormat": "reorgs"}
+      ]
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Bitcoin — throughput (keys/s, sigs/s)",
+      "description": "keys/s (bundles submitted) and sigs/s (signatures attributed) over time. In steady tip-following the two track the corpus's sigs-per-key ratio; a 0→tip re-scan (--end-height or fresh --resume) runs both far higher until the frontier is reached.",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 34},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "custom": {"drawStyle": "line", "fillOpacity": 10}}},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum(rate(bitcoin_extractor_bundles_submitted_total[5m]))", "legendFormat": "keys/s"},
+        {"refId": "B", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum(rate(bitcoin_extractor_signatures_submitted_total[5m]))", "legendFormat": "sigs/s"}
+      ]
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Bitcoin — orphans/s by reason",
+      "description": "rate(bitcoin_extractor_orphans_total) split by reason. Signed inputs that could not be attributed to a pubkey. A rising no_candidate_verified / invalid_hashtype rate is the 'wrong chain / sighash bug' signal (cf. the zero-verified tripwire); missing_prevout / sighash_error should stay at 0 on a clean run.",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 34},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "custom": {"drawStyle": "line", "fillOpacity": 10, "stacking": {"mode": "normal"}}}},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum by (reason) (rate(bitcoin_extractor_orphans_total[5m]))", "legendFormat": "{{reason}}"}
+      ]
+    }
+  ]
+}

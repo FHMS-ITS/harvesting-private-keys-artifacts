@@ -1,0 +1,4 @@
+pixi.lock merge=binary linguist-language=YAML linguist-generated=true
+CLAUDE.md export-ignore
+appendix export-ignore
+artifact/release export-ignore

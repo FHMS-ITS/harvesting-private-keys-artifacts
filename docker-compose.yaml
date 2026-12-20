@@ -1,0 +1,478 @@
+services:
+  postgres:
+    image: postgres:${POSTGRES_VERSION:-18.4}
+    restart: unless-stopped
+    stop_grace_period: 10m
+    profiles: ["controller"]
+    shm_size: "4gb"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-biased_nonces}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-biased_nonces}
+      POSTGRES_DB: ${POSTGRES_DATABASE:-biased_nonces}
+      TZ: Europe/Berlin
+      BN_PGDATA_LOCK_DIR: /var/lib/postgresql/18/docker
+    command: >
+      postgres
+      -c max_connections=${PG_MAX_CONNECTIONS:-300}
+      -c max_locks_per_transaction=${PG_MAX_LOCKS_PER_TX:-1024}
+      -c shared_buffers=${PG_SHARED_BUFFERS:-96GB}
+      -c effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-1200GB}
+      -c work_mem=64MB
+      -c maintenance_work_mem=${PG_MAINTENANCE_WORK_MEM:-64GB}
+      -c max_wal_size=${PG_MAX_WAL_SIZE:-128GB}
+      -c effective_io_concurrency=128
+      -c max_parallel_workers=64
+      -c max_parallel_workers_per_gather=8
+      -c full_page_writes=${PG_FULL_PAGE_WRITES:-on}
+      -c wal_init_zero=${PG_WAL_INIT_ZERO:-off}
+      -c wal_recycle=${PG_WAL_RECYCLE:-off}
+      -c idle_in_transaction_session_timeout=${PG_IDLE_IN_TX_TIMEOUT:-120s}
+      -c autovacuum_max_workers=${PG_AUTOVACUUM_MAX_WORKERS:-6}
+      -c autovacuum_vacuum_cost_limit=${PG_AUTOVACUUM_COST_LIMIT:-2000}
+      -c autovacuum_work_mem=${PG_AUTOVACUUM_WORK_MEM:-2GB}
+    entrypoint: ["/usr/local/bin/bn-pgdata-lock.sh"]
+    volumes:
+      - ${DATA_DIR:?DATA_DIR must be set}/postgres:/var/lib/postgresql/18/docker
+      - pg_internal:/var/lib/postgresql
+      - ./deploy/postgres/pgdata-lock-entrypoint.sh:/usr/local/bin/bn-pgdata-lock.sh:ro
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+      nproc: 65535
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${POSTGRES_HOST_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  rabbitmq:
+    image: rabbitmq:${RABBITMQ_VERSION:-4-management}
+    restart: unless-stopped
+    profiles: ["controller"]
+    init: true
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-biased_nonces}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-biased_nonces}
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "-rabbit consumer_timeout 15300000"
+      RABBITMQ_CTL_ERL_ARGS: "+S 2:2 +SDcpu 2:2 +SDio 1 +sbwt none +sbwtdcpu none +sbwtdio none"
+    hostname: ${RABBITMQ_HOSTNAME:-bn-rabbitmq}
+    volumes:
+      - ${RABBITMQ_DIR:-${DATA_DIR:?DATA_DIR must be set}/rabbitmq}:/var/lib/rabbitmq
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${RABBITMQ_AMQP_HOST_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBITMQ_MGMT_HOST_PORT:-15672}:15672"
+    healthcheck:
+      test:
+        - CMD
+        - timeout
+        - "8"
+        - bash
+        - -c
+        - 'cred=$$(printf "%s:%s" "$$RABBITMQ_DEFAULT_USER" "$$RABBITMQ_DEFAULT_PASS" | base64 -w0) && exec 3<>/dev/tcp/127.0.0.1/15672 && printf "GET /api/health/checks/protocol-listener/amqp HTTP/1.1\r\nHost: localhost\r\nAuthorization: Basic %s\r\nConnection: close\r\n\r\n" "$$cred" >&3 && head -c 12 <&3 | grep -q " 200"'
+      interval: 10s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:${CLICKHOUSE_VERSION:-24.8}
+    restart: unless-stopped
+    profiles: ["controller"]
+    stop_grace_period: 2m
+    mem_limit: 256g
+    memswap_limit: 256g
+    environment:
+      CLICKHOUSE_DB: ${CLICKHOUSE_DATABASE:-bn}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-bn}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-bn}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - ${DATA_DIR:?DATA_DIR must be set}/clickhouse:/var/lib/clickhouse
+      - ./deploy/clickhouse/config.d/logs-ttl.xml:/etc/clickhouse-server/config.d/logs-ttl.xml:ro
+      - ./deploy/clickhouse/config.d/memory.xml:/etc/clickhouse-server/config.d/memory.xml:ro
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    ports:
+      - "127.0.0.1:${CLICKHOUSE_TCP_HOST_PORT:-9000}:9000"
+      - "127.0.0.1:${CLICKHOUSE_HTTP_HOST_PORT:-8123}:8123"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8123/ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  bn-migrate:
+    build: &bn-build
+      context: .
+      dockerfile: Dockerfile.bn
+      args:
+        BN_BUILD_REVISION: "${BN_BUILD_REVISION:-}"
+    profiles: ["controller"]
+    environment: &bn-env
+      BN_PG_URL: postgres://${POSTGRES_USER:-biased_nonces}:${POSTGRES_PASSWORD:-biased_nonces}@postgres:5432/${POSTGRES_DATABASE:-biased_nonces}
+      BN_AMQP_URL: amqp://${RABBITMQ_USER:-biased_nonces}:${RABBITMQ_PASSWORD:-biased_nonces}@rabbitmq:5672/?heartbeat=60
+      BN_QUEUE_SHARDS: "${BN_QUEUE_SHARDS:-1}"
+      BN_INGEST_SHARDS: "${BN_INGEST_SHARDS:-8}"
+      BN_CH_URL: clickhouse://${CLICKHOUSE_USER:-bn}:${CLICKHOUSE_PASSWORD:-bn}@clickhouse:9000/${CLICKHOUSE_DATABASE:-bn}
+      BN_API_ADDR: bn-api:50051
+      BN_REGISTRY_DIR: /var/lib/bn/nonce-registry
+      BN_LIVE_SLIDE_JOB_TARGET_MS: "${BN_LIVE_SLIDE_JOB_TARGET_MS:-600000}"
+      BN_LIVE_SLIDE_MAX_EMBEDDED_SIGS: "${BN_LIVE_SLIDE_MAX_EMBEDDED_SIGS:-600000}"
+    volumes:
+      - ./config:/config:ro
+      - ${FILES_DIR:-./.scratch}:/files:ro
+      - ${REGISTRY_DIR:-${DATA_DIR}/nonce-registry}:/var/lib/bn/nonce-registry
+    depends_on:
+      postgres: { condition: service_healthy }
+      clickhouse: { condition: service_healthy }
+    command: ["migrate", "up"]
+
+  bn-api:
+    build: *bn-build
+    restart: unless-stopped
+    profiles: ["controller"]
+    environment:
+      <<: *bn-env
+      BN_METRICS_ADDR: "0.0.0.0:9100"
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    command: ["api", "--grpc-addr=0.0.0.0:50051"]
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${BN_API_GRPC_HOST_PORT:-50051}:50051"
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/bn", "health-probe", "--addr=127.0.0.1:50051"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  bn-ingest-worker:
+    build: *bn-build
+    restart: unless-stopped
+    profiles: ["controller"]
+    stop_grace_period: 300s
+    environment:
+      <<: *bn-env
+      BN_METRICS_ADDR: "0.0.0.0:9100"
+      BN_INGEST_CONCURRENCY: "${BN_INGEST_CONCURRENCY:-32}"
+      BN_INGEST_ONESHOT: "${BN_INGEST_ONESHOT:-true}"
+      BN_REUSE_CONCURRENCY: "${BN_REUSE_CONCURRENCY:-8}"
+      BN_PG_URL: postgres://${POSTGRES_USER:-biased_nonces}:${POSTGRES_PASSWORD:-biased_nonces}@postgres:5432/${POSTGRES_DATABASE:-biased_nonces}?options=-c%20max_parallel_workers_per_gather%3D0
+      BN_ATTACK_PARAMS_SOURCE: "${BN_ATTACK_PARAMS_SOURCE:-config}"
+      BN_ATTACK_PARAMS_CONFIG: /etc/bn/attack-params.json
+      BN_SMALL_NONCE_MAX_BITS: "${BN_SMALL_NONCE_MAX_BITS:-24}"
+      BN_SMALL_NONCE_BLOOM_DIR: /var/lib/bn/small-nonce-bloom
+    volumes:
+      - ./config/attack-params.json:/etc/bn/attack-params.json:ro
+      - ${REGISTRY_DIR:-${DATA_DIR}/nonce-registry}:/var/lib/bn/nonce-registry
+      - ${SMALL_NONCE_BLOOM_DIR:-./data/small-nonce-bloom}:/var/lib/bn/small-nonce-bloom
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      controller-data-init: { condition: service_completed_successfully }
+    command: ["ingest-worker"]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/bn", "--help"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  bn-rabbitmq-init:
+    build: *bn-build
+    restart: "no"
+    profiles: ["controller"]
+    environment:
+      <<: *bn-env
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+    command: ["ensure-broker-policy"]
+
+  bn-schedule-dispatch:
+    build: *bn-build
+    restart: unless-stopped
+    profiles: ["controller"]
+    deploy:
+      replicas: ${BN_SCHEDULE_DISPATCH_REPLICAS:-4}
+    environment:
+      <<: *bn-env
+      BN_METRICS_ADDR: "0.0.0.0:9100"
+      BN_SCHEDULE_CONCURRENCY: "${BN_SCHEDULE_CONCURRENCY:-16}"
+      BN_SCHEDULE_CLAIM_BATCH: "${BN_SCHEDULE_CLAIM_BATCH:-64}"
+      BN_SCHEDULE_BATCH: "${BN_SCHEDULE_BATCH:-1000}"
+      BN_SCHEDULE_JOBS_PER_MESSAGE: "${BN_SCHEDULE_JOBS_PER_MESSAGE:-32}"
+      BN_SCHEDULE_BATCH_TARGET_MS: "${BN_SCHEDULE_BATCH_TARGET_MS:-0}"
+      BN_SCHEDULE_LEASE: "${BN_SCHEDULE_LEASE:-30s}"
+      BN_SCHEDULE_MIN_POLL_INTERVAL: "${BN_SCHEDULE_MIN_POLL_INTERVAL:-100ms}"
+      BN_SCHEDULE_PUBLISH_CONFIRM: "${BN_SCHEDULE_PUBLISH_CONFIRM:-true}"
+      BN_SCHEDULE_CAP_GATE_MSGS: "${BN_SCHEDULE_CAP_GATE_MSGS:-1200}"
+      BN_ATTACK_PARAMS_SOURCE: "${BN_ATTACK_PARAMS_SOURCE:-config}"
+      BN_ATTACK_PARAMS_CONFIG: /etc/bn/attack-params.json
+    volumes:
+      - ./config/attack-params.json:/etc/bn/attack-params.json:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      bn-rabbitmq-init: { condition: service_completed_successfully }
+    command: ["schedule-dispatch"]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/bn", "--help"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  bn-result-handler:
+    build: *bn-build
+    restart: unless-stopped
+    profiles: ["controller"]
+    deploy:
+      replicas: ${BN_RESULT_HANDLER_REPLICAS:-1}
+    environment:
+      <<: *bn-env
+      BN_METRICS_ADDR: "0.0.0.0:9100"
+      BN_RESULT_BATCH_SIZE: "${BN_RESULT_BATCH_SIZE:-512}"
+      BN_RESULT_BATCH_TIMEOUT: "${BN_RESULT_BATCH_TIMEOUT:-100ms}"
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      clickhouse: { condition: service_healthy }
+    command: ["result-handler"]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/bn", "--help"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  bn-reuse-solver:
+    build: *bn-build
+    restart: unless-stopped
+    profiles: ["controller"]
+    environment:
+      <<: *bn-env
+      BN_METRICS_ADDR: "0.0.0.0:9100"
+      BN_REUSE_SOLVER_CONCURRENCY: "${BN_REUSE_SOLVER_CONCURRENCY:-4}"
+      BN_REUSE_SOLVER_POLL_INTERVAL: "${BN_REUSE_SOLVER_POLL_INTERVAL:-5m}"
+      BN_REUSE_SOLVER_MAX_POLL_INTERVAL: "${BN_REUSE_SOLVER_MAX_POLL_INTERVAL:-1h}"
+      BN_REUSE_SOLVER_COMPONENT_DEADLINE: "${BN_REUSE_SOLVER_COMPONENT_DEADLINE:-24h}"
+      BN_REUSE_SOLVER_MAX_CYCLE_EDGES: "${BN_REUSE_SOLVER_MAX_CYCLE_EDGES:-28}"
+      BN_REUSE_SOLVER_MAX_SOLVES: "${BN_REUSE_SOLVER_MAX_SOLVES:-0}"
+      BN_REUSE_SOLVER_LOG_THRESHOLD: "${BN_REUSE_SOLVER_LOG_THRESHOLD:-1000}"
+    depends_on:
+      postgres: { condition: service_healthy }
+    command: ["reuse-solver"]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/bn", "--help"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  bn-maintenance:
+    build: *bn-build
+    restart: unless-stopped
+    profiles: ["controller"]
+    environment:
+      <<: *bn-env
+      BN_METRICS_ADDR: "0.0.0.0:9100"
+      BN_MAINTENANCE_VACUUM_INTERVAL: "${BN_MAINTENANCE_VACUUM_INTERVAL:-5s}"
+    depends_on:
+      postgres: { condition: service_healthy }
+    command: ["maintenance"]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/bn", "--help"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+
+  controller-data-init:
+    image: busybox:${BUSYBOX_VERSION:-1.37}
+    profiles: ["controller"]
+    user: "0:0"
+    volumes:
+      - ${DATA_DIR:?DATA_DIR must be set}/prometheus-controller:/data/prometheus-controller
+      - ${DATA_DIR:?DATA_DIR must be set}/grafana:/data/grafana
+      - ${REGISTRY_DIR:-${DATA_DIR}/nonce-registry}:/data/nonce-registry
+      - ${SMALL_NONCE_BLOOM_DIR:-./data/small-nonce-bloom}:/data/small-nonce-bloom
+    command:
+      - sh
+      - -c
+      - "chown -R 65534:65534 /data/prometheus-controller && chown -R 472:472 /data/grafana && chown -R 65532:65532 /data/nonce-registry && chown -R 65532:65532 /data/small-nonce-bloom"
+
+  prometheus-controller:
+    image: prom/prometheus:${PROMETHEUS_VERSION:-v2.55.1}
+    restart: unless-stopped
+    profiles: ["controller"]
+    volumes:
+      - ./deploy/prometheus/controller.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/prometheus/rules.yml:/etc/prometheus/rules.yml:ro
+      - ${DATA_DIR:?DATA_DIR must be set}/prometheus-controller:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --web.enable-remote-write-receiver
+      - --enable-feature=promql-experimental-functions
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${PROMETHEUS_HOST_PORT:-9090}:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      bn-api: { condition: service_started }
+      controller-data-init: { condition: service_completed_successfully }
+
+  grafana:
+    image: grafana/grafana:${GRAFANA_VERSION:-11.4.0}
+    restart: unless-stopped
+    profiles: ["controller"]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_INSTALL_PLUGINS: grafana-clickhouse-datasource
+      BN_PG_DSN_DATABASE: ${POSTGRES_DATABASE:-biased_nonces}
+      BN_PG_DSN_PASSWORD: ${POSTGRES_PASSWORD:-biased_nonces}
+      BN_CH_DSN_DATABASE: ${CLICKHOUSE_DATABASE:-bn}
+      BN_CH_DSN_PASSWORD: ${CLICKHOUSE_PASSWORD:-bn}
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ${DATA_DIR:?DATA_DIR must be set}/grafana:/var/lib/grafana
+    ports:
+      - "127.0.0.1:${GRAFANA_HOST_PORT:-3000}:3000"
+    depends_on:
+      prometheus-controller: { condition: service_started }
+      controller-data-init: { condition: service_completed_successfully }
+      bn-grafana-role: { condition: service_completed_successfully }
+      bn-grafana-ch-role: { condition: service_completed_successfully }
+
+  bn-grafana-role:
+    image: postgres:${POSTGRES_VERSION:-18.4}
+    profiles: ["controller"]
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-biased_nonces}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-biased_nonces}
+      PGDATABASE: ${POSTGRES_DATABASE:-biased_nonces}
+    depends_on:
+      postgres: { condition: service_healthy }
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        psql -v ON_ERROR_STOP=1 -v gpw="$$PGPASSWORD" <<'EOSQL'
+        SELECT format('CREATE ROLE bn_grafana_ro LOGIN PASSWORD %L', :'gpw')
+          WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'bn_grafana_ro')\gexec
+        ALTER ROLE bn_grafana_ro WITH LOGIN PASSWORD :'gpw';
+        GRANT pg_read_all_data TO bn_grafana_ro;
+        EOSQL
+
+  bn-grafana-ch-role:
+    image: clickhouse/clickhouse-server:${CLICKHOUSE_VERSION:-24.8}
+    profiles: ["controller"]
+    environment:
+      CH_ADMIN_USER: ${CLICKHOUSE_USER:-bn}
+      CH_ADMIN_PASSWORD: ${CLICKHOUSE_PASSWORD:-bn}
+      CH_RO_PASSWORD: ${CLICKHOUSE_PASSWORD:-bn}
+    depends_on:
+      clickhouse: { condition: service_healthy }
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        clickhouse-client --host clickhouse --port 9000 \
+          --user "$$CH_ADMIN_USER" --password "$$CH_ADMIN_PASSWORD" --multiquery <<EOSQL
+        CREATE SETTINGS PROFILE IF NOT EXISTS bn_grafana_readonly
+          SETTINGS readonly = 1, max_execution_time CHANGEABLE_IN_READONLY;
+        CREATE USER IF NOT EXISTS bn_grafana_ro
+          IDENTIFIED BY '$$CH_RO_PASSWORD' SETTINGS PROFILE 'bn_grafana_readonly';
+        ALTER USER bn_grafana_ro
+          IDENTIFIED BY '$$CH_RO_PASSWORD' SETTINGS PROFILE 'bn_grafana_readonly';
+        GRANT SELECT ON bn.* TO bn_grafana_ro;
+        EOSQL
+
+  node-exporter:
+    image: prom/node-exporter:${NODE_EXPORTER_VERSION:-v1.8.2}
+    restart: unless-stopped
+    profiles: ["controller", "worker"]
+    pid: host
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/rootfs
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+
+  node-exporter-host:
+    image: prom/node-exporter:${NODE_EXPORTER_VERSION:-v1.8.2}
+    restart: unless-stopped
+    profiles: ["controller"]
+    network_mode: host
+    command:
+      - --collector.disable-defaults
+      - --collector.netdev
+      - --web.listen-address=:9100
+
+  attack-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.attack-worker
+      args:
+        BN_BUILD_REVISION: "${BN_BUILD_REVISION:-}"
+    restart: unless-stopped
+    profiles: ["worker"]
+    init: true
+    environment:
+      BN_AMQP_URL: amqp://${RABBITMQ_USER:-biased_nonces}:${RABBITMQ_PASSWORD:-biased_nonces}@${CONTROLLER_HOST:-}:${RABBITMQ_AMQP_HOST_PORT:-5672}/%2f?heartbeat=60
+      BN_PREFETCH: "${BN_PREFETCH:-2}"
+      BN_QUEUE_SHARDS: "${BN_QUEUE_SHARDS:-1}"
+      BN_METRICS_ADDR: "0.0.0.0:9100"
+    command: ["run"]
+    deploy:
+      resources:
+        limits:
+          memory: ${ATTACK_WORKER_MEMORY:-5G}
+
+  prometheus-host:
+    image: prom/prometheus:${PROMETHEUS_VERSION:-v2.55.1}
+    restart: unless-stopped
+    profiles: ["worker"]
+    environment:
+      REMOTE_WRITE_URL: http://${CONTROLLER_HOST:-}:${PROMETHEUS_HOST_PORT:-9090}/api/v1/write
+      HOST_LABEL: ${HOST_LABEL:-unset}
+    user: "0:0"
+    volumes:
+      - ./deploy/prometheus/host.yml:/etc/prometheus/host.yml:ro
+      - ${DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        sed -e "s|__REMOTE_WRITE_URL__|$${REMOTE_WRITE_URL}|g" \
+            -e "s|__HOST_LABEL__|$${HOST_LABEL}|g" \
+            /etc/prometheus/host.yml > /tmp/prometheus.yml
+        exec /bin/prometheus \
+          --config.file=/tmp/prometheus.yml \
+          --storage.tsdb.path=/prometheus \
+          --storage.tsdb.retention.time=2h \
+          --web.enable-lifecycle
+
+volumes:
+  pg_internal:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${DOCKER_NETWORK_SUBNET:-172.28.0.0/22}

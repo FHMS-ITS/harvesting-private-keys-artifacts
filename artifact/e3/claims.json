@@ -1,0 +1,53 @@
+{
+ "schema": "bn.ae.e3-claims/v1",
+ "claims": [
+  {
+   "id": "PC1",
+   "paper": "6-bit zero prefix on secp256k1 ECDSA with 52 signatures (Abstract, Sec. III-D)",
+   "kind": "count",
+   "cell": "k1-zp-6",
+   "paper_count": 52
+  },
+  {
+   "id": "PC2",
+   "paper": "minimum targeted bias 6 (secp256k1, secp256r1, Ed25519), 8 (P-384, Ed448), 12 (P-521) (Sec. III-D); author reading: minimum over the curve's classes",
+   "kind": "min_bias",
+   "reading": "min_over_classes",
+   "values": {
+    "SECP256K1": 6,
+    "SECP256R1": 6,
+    "EDWARDS25519": 6,
+    "SECP384R1": 8,
+    "EDWARDS448": 8,
+    "SECP521R1": 12
+   },
+   "anchors": {
+    "SECP256K1": "k1-zp-6",
+    "SECP256R1": "p256-zp-6",
+    "EDWARDS25519": "ed25519-zp-6",
+    "SECP384R1": "p384-zp-8",
+    "EDWARDS448": "ed448-zp-8",
+    "SECP521R1": "p521-zp-12"
+   }
+  },
+  {
+   "id": "PC3",
+   "paper": "BKZ block size 20 throughout; 100 test keys (Sec. III-C/D)",
+   "kind": "method",
+   "reduction": "bkz",
+   "block_size": 20,
+   "trials": 100
+  },
+  {
+   "id": "PC4",
+   "paper": "interior offsets: common-type, >= 16 bits, secp256k1/secp256r1/Ed25519",
+   "kind": "offset_min_bias",
+   "values": {
+    "SECP256K1": 16,
+    "SECP256R1": 16,
+    "EDWARDS25519": 16
+   },
+   "anchor": "k1-co-16"
+  }
+ ]
+}

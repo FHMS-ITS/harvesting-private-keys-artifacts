@@ -1,0 +1,104 @@
+{
+  "uid": "bn-key-detail",
+  "title": "Key detail",
+  "tags": ["biased-nonces", "key-detail"],
+  "schemaVersion": 39,
+  "version": 3,
+  "time": {"from": "now-90d", "to": "now"},
+  "refresh": "",
+  "templating": {
+    "list": [
+      {
+        "name": "pubkey",
+        "label": "Recovered pubkey (hex)",
+        "type": "query",
+        "datasource": {"type": "postgres", "uid": "postgres-controller"},
+        "query": "SELECT encode(pubkey,'hex') FROM bn.keys WHERE status > 1 GROUP BY pubkey ORDER BY 1;",
+        "refresh": 1,
+        "sort": 1,
+        "includeAll": false,
+        "multi": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Key summary — pubkey $pubkey (per-source scheduling rows)",
+      "description": "bn.keys for this pubkey, one row per source. status collapsed to active / broken (the specific cause(s) are in the Recovery provenance panel below, from bn.key_break_class), the recovered private key (hex), per-source signature_count + last-scheduled, metadata. The recovered_private_key is secret material — this dashboard is loopback-only by design.",
+      "gridPos": {"h": 6, "w": 24, "x": 0, "y": 0},
+      "datasource": {"type": "postgres", "uid": "postgres-controller"},
+      "fieldConfig": {"defaults": {"custom": {"align": "auto", "filterable": true}}},
+      "options": {"showHeader": true},
+      "targets": [
+        {"refId": "A", "format": "table", "rawSql": "SELECT k.source, CASE k.status WHEN 2 THEN 'broken' ELSE 'active' END AS status, k.curve, k.algo, k.signature_count, k.last_scheduled_signature_count AS last_sched, encode(k.recovered_private_key,'hex') AS recovered_private_key, k.created_at, k.updated_at, k.metadata FROM bn.keys k WHERE k.pubkey = decode('$pubkey','hex') ORDER BY k.source;"}
+      ]
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Recovery provenance",
+      "description": "bn.key_break_class — every vulnerability class this key exhibits and, from each class's replay blob, the exact (r, msg_hash) signature(s) that reproduce the break. Reuse causes carry no blob (r/msg_hash blank — analyze reconstructs them from bn.nonce_reuse_members). The profile that ties each recovery back to concrete on-chain evidence.",
+      "gridPos": {"h": 6, "w": 12, "x": 0, "y": 6},
+      "datasource": {"type": "postgres", "uid": "postgres-controller"},
+      "fieldConfig": {"defaults": {"custom": {"align": "auto", "filterable": true}}},
+      "options": {"showHeader": true},
+      "targets": [
+        {"refId": "A", "format": "table", "rawSql": "SELECT kbc.source, CASE kbc.class WHEN 1 THEN 'HNP' WHEN 2 THEN 'dup-nonce' WHEN 3 THEN 'k==d' WHEN 4 THEN 'shared-nonce' WHEN 5 THEN 'small-nonce' WHEN 6 THEN 'k==h' WHEN 7 THEN 'k==qx' WHEN 8 THEN 'k==qy' END AS cause, sig->>'r' AS r, sig->>'msg_hash' AS msg_hash FROM bn.key_break_class kbc LEFT JOIN LATERAL jsonb_array_elements(kbc.replay->'signatures') AS sig ON true WHERE kbc.pubkey = decode('$pubkey','hex') ORDER BY kbc.source, kbc.class;"}
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Recovered private key (hex)",
+      "description": "The recovered scalar for this key, from bn.keys (denormalised across sources — any one row carries it). Secret material; loopback-only dashboard.",
+      "gridPos": {"h": 6, "w": 12, "x": 12, "y": 6},
+      "datasource": {"type": "postgres", "uid": "postgres-controller"},
+      "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "green"}}},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "colorMode": "none", "graphMode": "none", "textMode": "value", "justifyMode": "auto"},
+      "targets": [
+        {"refId": "A", "format": "table", "rawSql": "SELECT encode(recovered_private_key,'hex') AS recovered_private_key FROM bn.keys WHERE pubkey = decode('$pubkey','hex') AND recovered_private_key IS NOT NULL LIMIT 1;"}
+      ]
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "SUCCESS attempts against this key (ClickHouse ledger)",
+      "description": "The ClickHouse ledger bn.attempts_ledger holds every outcome; this table filters to the key's SUCCESS (recovering) cells — the tuning cell (bias_class, bias_bits, signature_count), summed wall time, and last completion. The ledger is an AggregatingMergeTree, so it collapses each (source, bias_type, bias_position, bias_size, signature_count, normalized) cell with min(outcome) (SUCCESS-precedent). Its FAILURE/ERROR cells are in the companion panel below. dup-nonce / k==d / k==h / k==qx / k==qy / shared-nonce / small-nonce recoveries have no attempt row (detected at ingest / by the reuse-detector), so this is empty for those; the winning window offset and reduction params for an HNP break are in bn.key_break_class.replay (Postgres, class=1).",
+      "gridPos": {"h": 7, "w": 24, "x": 0, "y": 12},
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-controller"},
+      "fieldConfig": {"defaults": {"custom": {"align": "auto", "filterable": true}}},
+      "options": {"showHeader": true, "sortBy": [{"displayName": "completed_at", "desc": true}]},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-controller"}, "pluginVersion": "4.5.1", "editorType": "sql", "queryType": "table", "format": 1, "rawSql": "SELECT source, 'SUCCESS' AS outcome, CASE bias_type WHEN 1 THEN 'zero' WHEN 2 THEN 'common' END || '_' || CASE bias_position WHEN 1 THEN 'prefix' WHEN 2 THEN 'suffix' ELSE 'offset' END AS bias_class, bias_size AS bias_bits, signature_count AS params_sigs, wall_time_us, fromUnixTimestamp64Milli(completed_at_ms) AS completed_at FROM (SELECT source, bias_type, bias_position, bias_size, signature_count, sum(wall_time_us) AS wall_time_us, max(completed_at_ms) AS completed_at_ms FROM bn.attempts_ledger WHERE pubkey = unhex('$pubkey') GROUP BY source, bias_type, bias_position, bias_size, signature_count, normalized HAVING min(outcome) = 1) ORDER BY completed_at DESC"}
+      ]
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "FAILURE/ERROR attempt history (ClickHouse ledger)",
+      "description": "Per-cell FAILURE/ERROR attempt history for this pubkey from the ClickHouse ledger bn.attempts_ledger (so this excludes the SUCCESS cells shown above via outcome != 1) — the companion to the SUCCESS table above. The ledger is an AggregatingMergeTree, so this collapses each (source, bias_type, bias_position, bias_size, signature_count, normalized) cell for the key: min(outcome) is the FAILURE-sticky verdict (ERROR only if every attempt on the cell errored), wall_time_us the summed cumulative compute, completed_at the last run. One row per attacked cell that never recovered for this key; empty if the key broke on its first attempt or via a non-HNP path (dup-nonce/k==d/etc. have no attempt row). Filtered by the raw pubkey bytes via unhex($pubkey).",
+      "gridPos": {"h": 7, "w": 24, "x": 0, "y": 19},
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-controller"},
+      "fieldConfig": {"defaults": {"custom": {"align": "auto", "filterable": true}}},
+      "options": {"showHeader": true, "sortBy": [{"displayName": "completed_at", "desc": true}]},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-controller"}, "pluginVersion": "4.5.1", "editorType": "sql", "queryType": "table", "format": 1, "rawSql": "SELECT source, CASE min_outcome WHEN 2 THEN 'FAILURE' WHEN 3 THEN 'ERROR' END AS outcome, CASE bias_type WHEN 1 THEN 'zero' WHEN 2 THEN 'common' END || '_' || CASE bias_position WHEN 1 THEN 'prefix' WHEN 2 THEN 'suffix' ELSE 'offset' END AS bias_class, bias_size AS bias_bits, signature_count AS params_sigs, wall_time_us, fromUnixTimestamp64Milli(completed_at_ms) AS completed_at, error_message FROM (SELECT source, bias_type, bias_position, bias_size, signature_count, min(outcome) AS min_outcome, sum(wall_time_us) AS wall_time_us, max(completed_at_ms) AS completed_at_ms, anyLast(error_message) AS error_message FROM bn.attempts_ledger WHERE pubkey = unhex('$pubkey') GROUP BY source, bias_type, bias_position, bias_size, signature_count, normalized HAVING min(outcome) != 1) ORDER BY completed_at DESC"}
+      ]
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Signatures (the biased-nonce evidence — first 500 by ingest order)",
+      "description": "bn.signatures for this key (via the bn.pubkeys surrogate key_id): the raw (r, s, msg_hash) tuples, source, ingest order, and the full per-signature provenance metadata (source-agnostic JSONB — Bitcoin blk/tx/txid, TLS url, DNSSEC zone, …). Empty for signatures ingested before provenance was persisted (migration 0005). Capped at 500 rows — a key can carry thousands; use the analysis bundle for the full set.",
+      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 26},
+      "datasource": {"type": "postgres", "uid": "postgres-controller"},
+      "fieldConfig": {"defaults": {"custom": {"align": "auto", "filterable": true}}},
+      "options": {"showHeader": true},
+      "targets": [
+        {"refId": "A", "format": "table", "rawSql": "SELECT encode(s.r,'hex') AS r, encode(s.s,'hex') AS s, encode(s.msg_hash,'hex') AS msg_hash, s.source, s.metadata AS metadata, s.ingest_seq, s.received_at FROM bn.signatures s JOIN bn.pubkeys pk ON pk.key_id = s.key_id WHERE pk.pubkey = decode('$pubkey','hex') ORDER BY s.ingest_seq LIMIT 500;"}
+      ]
+    }
+  ]
+}

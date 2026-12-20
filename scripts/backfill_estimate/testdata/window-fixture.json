@@ -1,0 +1,740 @@
+{
+  "schema": "bn.backfill.window-fixture/v1",
+  "cases": [
+    {
+      "mode": "none",
+      "count": 2,
+      "n": 2,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "none",
+      "count": 3,
+      "n": 2,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "none",
+      "count": 22,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "none",
+      "count": 23,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "none",
+      "count": 44,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "none",
+      "count": 45,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "none",
+      "count": 100,
+      "n": 20,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "none",
+      "count": 101,
+      "n": 20,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "none",
+      "count": 128,
+      "n": 1,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "none",
+      "count": 1000,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "none",
+      "count": 100000,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "slide",
+      "count": 2,
+      "n": 2,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "slide",
+      "count": 3,
+      "n": 2,
+      "stride": 0,
+      "num_windows": 2
+    },
+    {
+      "mode": "slide",
+      "count": 22,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "slide",
+      "count": 23,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 2
+    },
+    {
+      "mode": "slide",
+      "count": 44,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 23
+    },
+    {
+      "mode": "slide",
+      "count": 45,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 24
+    },
+    {
+      "mode": "slide",
+      "count": 100,
+      "n": 20,
+      "stride": 0,
+      "num_windows": 81
+    },
+    {
+      "mode": "slide",
+      "count": 101,
+      "n": 20,
+      "stride": 0,
+      "num_windows": 82
+    },
+    {
+      "mode": "slide",
+      "count": 128,
+      "n": 1,
+      "stride": 0,
+      "num_windows": 128
+    },
+    {
+      "mode": "slide",
+      "count": 1000,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 979
+    },
+    {
+      "mode": "slide",
+      "count": 100000,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 99979
+    },
+    {
+      "mode": "tile",
+      "count": 2,
+      "n": 2,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "tile",
+      "count": 3,
+      "n": 2,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "tile",
+      "count": 22,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "tile",
+      "count": 23,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "tile",
+      "count": 44,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 2
+    },
+    {
+      "mode": "tile",
+      "count": 45,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 2
+    },
+    {
+      "mode": "tile",
+      "count": 100,
+      "n": 20,
+      "stride": 0,
+      "num_windows": 5
+    },
+    {
+      "mode": "tile",
+      "count": 101,
+      "n": 20,
+      "stride": 0,
+      "num_windows": 5
+    },
+    {
+      "mode": "tile",
+      "count": 128,
+      "n": 1,
+      "stride": 0,
+      "num_windows": 128
+    },
+    {
+      "mode": "tile",
+      "count": 1000,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 45
+    },
+    {
+      "mode": "tile",
+      "count": 100000,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 4545
+    },
+    {
+      "mode": "step",
+      "count": 2,
+      "n": 2,
+      "stride": 2,
+      "num_windows": 1
+    },
+    {
+      "mode": "step",
+      "count": 3,
+      "n": 2,
+      "stride": 2,
+      "num_windows": 1
+    },
+    {
+      "mode": "step",
+      "count": 22,
+      "n": 22,
+      "stride": 2,
+      "num_windows": 1
+    },
+    {
+      "mode": "step",
+      "count": 23,
+      "n": 22,
+      "stride": 2,
+      "num_windows": 1
+    },
+    {
+      "mode": "step",
+      "count": 44,
+      "n": 22,
+      "stride": 2,
+      "num_windows": 12
+    },
+    {
+      "mode": "step",
+      "count": 45,
+      "n": 22,
+      "stride": 2,
+      "num_windows": 12
+    },
+    {
+      "mode": "step",
+      "count": 100,
+      "n": 20,
+      "stride": 2,
+      "num_windows": 41
+    },
+    {
+      "mode": "step",
+      "count": 101,
+      "n": 20,
+      "stride": 2,
+      "num_windows": 41
+    },
+    {
+      "mode": "step",
+      "count": 128,
+      "n": 1,
+      "stride": 2,
+      "num_windows": 64
+    },
+    {
+      "mode": "step",
+      "count": 1000,
+      "n": 22,
+      "stride": 2,
+      "num_windows": 490
+    },
+    {
+      "mode": "step",
+      "count": 100000,
+      "n": 22,
+      "stride": 2,
+      "num_windows": 49990
+    },
+    {
+      "mode": "step",
+      "count": 2,
+      "n": 2,
+      "stride": 3,
+      "num_windows": 1
+    },
+    {
+      "mode": "step",
+      "count": 3,
+      "n": 2,
+      "stride": 3,
+      "num_windows": 1
+    },
+    {
+      "mode": "step",
+      "count": 22,
+      "n": 22,
+      "stride": 3,
+      "num_windows": 1
+    },
+    {
+      "mode": "step",
+      "count": 23,
+      "n": 22,
+      "stride": 3,
+      "num_windows": 1
+    },
+    {
+      "mode": "step",
+      "count": 44,
+      "n": 22,
+      "stride": 3,
+      "num_windows": 8
+    },
+    {
+      "mode": "step",
+      "count": 45,
+      "n": 22,
+      "stride": 3,
+      "num_windows": 8
+    },
+    {
+      "mode": "step",
+      "count": 100,
+      "n": 20,
+      "stride": 3,
+      "num_windows": 27
+    },
+    {
+      "mode": "step",
+      "count": 101,
+      "n": 20,
+      "stride": 3,
+      "num_windows": 28
+    },
+    {
+      "mode": "step",
+      "count": 128,
+      "n": 1,
+      "stride": 3,
+      "num_windows": 43
+    },
+    {
+      "mode": "step",
+      "count": 1000,
+      "n": 22,
+      "stride": 3,
+      "num_windows": 327
+    },
+    {
+      "mode": "step",
+      "count": 100000,
+      "n": 22,
+      "stride": 3,
+      "num_windows": 33327
+    },
+    {
+      "mode": "step",
+      "count": 2,
+      "n": 2,
+      "stride": 5,
+      "num_windows": 1
+    },
+    {
+      "mode": "step",
+      "count": 3,
+      "n": 2,
+      "stride": 5,
+      "num_windows": 1
+    },
+    {
+      "mode": "step",
+      "count": 22,
+      "n": 22,
+      "stride": 5,
+      "num_windows": 1
+    },
+    {
+      "mode": "step",
+      "count": 23,
+      "n": 22,
+      "stride": 5,
+      "num_windows": 1
+    },
+    {
+      "mode": "step",
+      "count": 44,
+      "n": 22,
+      "stride": 5,
+      "num_windows": 5
+    },
+    {
+      "mode": "step",
+      "count": 45,
+      "n": 22,
+      "stride": 5,
+      "num_windows": 5
+    },
+    {
+      "mode": "step",
+      "count": 100,
+      "n": 20,
+      "stride": 5,
+      "num_windows": 17
+    },
+    {
+      "mode": "step",
+      "count": 101,
+      "n": 20,
+      "stride": 5,
+      "num_windows": 17
+    },
+    {
+      "mode": "step",
+      "count": 128,
+      "n": 1,
+      "stride": 5,
+      "num_windows": 26
+    },
+    {
+      "mode": "step",
+      "count": 1000,
+      "n": 22,
+      "stride": 5,
+      "num_windows": 196
+    },
+    {
+      "mode": "step",
+      "count": 100000,
+      "n": 22,
+      "stride": 5,
+      "num_windows": 19996
+    },
+    {
+      "mode": "step",
+      "count": 2,
+      "n": 2,
+      "stride": 7,
+      "num_windows": 1
+    },
+    {
+      "mode": "step",
+      "count": 3,
+      "n": 2,
+      "stride": 7,
+      "num_windows": 1
+    },
+    {
+      "mode": "step",
+      "count": 22,
+      "n": 22,
+      "stride": 7,
+      "num_windows": 1
+    },
+    {
+      "mode": "step",
+      "count": 23,
+      "n": 22,
+      "stride": 7,
+      "num_windows": 1
+    },
+    {
+      "mode": "step",
+      "count": 44,
+      "n": 22,
+      "stride": 7,
+      "num_windows": 4
+    },
+    {
+      "mode": "step",
+      "count": 45,
+      "n": 22,
+      "stride": 7,
+      "num_windows": 4
+    },
+    {
+      "mode": "step",
+      "count": 100,
+      "n": 20,
+      "stride": 7,
+      "num_windows": 12
+    },
+    {
+      "mode": "step",
+      "count": 101,
+      "n": 20,
+      "stride": 7,
+      "num_windows": 12
+    },
+    {
+      "mode": "step",
+      "count": 128,
+      "n": 1,
+      "stride": 7,
+      "num_windows": 19
+    },
+    {
+      "mode": "step",
+      "count": 1000,
+      "n": 22,
+      "stride": 7,
+      "num_windows": 140
+    },
+    {
+      "mode": "step",
+      "count": 100000,
+      "n": 22,
+      "stride": 7,
+      "num_windows": 14283
+    },
+    {
+      "mode": "tile2",
+      "count": 2,
+      "n": 2,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "tile2",
+      "count": 3,
+      "n": 2,
+      "stride": 0,
+      "num_windows": 2
+    },
+    {
+      "mode": "tile2",
+      "count": 5,
+      "n": 4,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "tile2",
+      "count": 6,
+      "n": 4,
+      "stride": 0,
+      "num_windows": 2
+    },
+    {
+      "mode": "tile2",
+      "count": 22,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "tile2",
+      "count": 23,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "tile2",
+      "count": 44,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 3
+    },
+    {
+      "mode": "tile2",
+      "count": 45,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 3
+    },
+    {
+      "mode": "tile2",
+      "count": 100,
+      "n": 20,
+      "stride": 0,
+      "num_windows": 9
+    },
+    {
+      "mode": "tile2",
+      "count": 101,
+      "n": 20,
+      "stride": 0,
+      "num_windows": 9
+    },
+    {
+      "mode": "tile2",
+      "count": 100,
+      "n": 21,
+      "stride": 0,
+      "num_windows": 8
+    },
+    {
+      "mode": "tile2",
+      "count": 101,
+      "n": 21,
+      "stride": 0,
+      "num_windows": 8
+    },
+    {
+      "mode": "tile2",
+      "count": 1000,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 89
+    },
+    {
+      "mode": "tile2",
+      "count": 100000,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 9089
+    },
+    {
+      "mode": "tilehalf",
+      "count": 2,
+      "n": 2,
+      "stride": 0,
+      "num_windows": 0
+    },
+    {
+      "mode": "tilehalf",
+      "count": 3,
+      "n": 2,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "tilehalf",
+      "count": 5,
+      "n": 4,
+      "stride": 0,
+      "num_windows": 0
+    },
+    {
+      "mode": "tilehalf",
+      "count": 6,
+      "n": 4,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "tilehalf",
+      "count": 22,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 0
+    },
+    {
+      "mode": "tilehalf",
+      "count": 23,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 0
+    },
+    {
+      "mode": "tilehalf",
+      "count": 44,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "tilehalf",
+      "count": 45,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 1
+    },
+    {
+      "mode": "tilehalf",
+      "count": 100,
+      "n": 20,
+      "stride": 0,
+      "num_windows": 4
+    },
+    {
+      "mode": "tilehalf",
+      "count": 101,
+      "n": 20,
+      "stride": 0,
+      "num_windows": 4
+    },
+    {
+      "mode": "tilehalf",
+      "count": 100,
+      "n": 21,
+      "stride": 0,
+      "num_windows": 4
+    },
+    {
+      "mode": "tilehalf",
+      "count": 101,
+      "n": 21,
+      "stride": 0,
+      "num_windows": 4
+    },
+    {
+      "mode": "tilehalf",
+      "count": 1000,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 44
+    },
+    {
+      "mode": "tilehalf",
+      "count": 100000,
+      "n": 22,
+      "stride": 0,
+      "num_windows": 4544
+    }
+  ]
+}

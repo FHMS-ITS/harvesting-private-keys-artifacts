@@ -1,0 +1,24 @@
+[package]
+name = "lattice-ffi"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+links = "flatter"
+
+[dependencies]
+hnp = { path = "../hnp" }
+num-bigint = "0.4"
+cxx = "1"
+serde_json = "1"
+
+[build-dependencies]
+cxx-build = "1"
+cmake = "0.1"
+
+[dev-dependencies]
+curve-ops = { path = "../curve-ops" }
+tools = { path = "../tools" }
+num-bigint = "0.4"
+rand = "0.8"
+rand_chacha = "0.3"
+serde_json = "1"

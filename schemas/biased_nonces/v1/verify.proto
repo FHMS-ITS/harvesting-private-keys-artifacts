@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package biased_nonces.v1;
+
+import "biased_nonces/v1/types.proto";
+import "biased_nonces/v1/ingest.proto";
+
+option go_package = "bn/schemas/gen/go/biased_nonces/v1;biased_noncesv1";
+
+message VerifyCase {
+  string id = 1;
+  Bundle bundle = 2;
+  ExpectedOutcome expected = 3;
+  Origin origin = 4;
+  SubmissionPath submission_path = 5;
+  map<string, string> tags = 6;
+}
+
+message ExpectedOutcome {
+  KeyState terminal_state = 1;
+  bytes recovered_private_key = 2;
+}
+
+enum Origin {
+  ORIGIN_UNSPECIFIED = 0;
+  ORIGIN_SYNTHESISED = 1;
+  ORIGIN_LEGACY_REPLAY = 2;
+  ORIGIN_HANDCRAFTED = 3;
+}
+
+enum SubmissionPath {
+  SUBMISSION_PATH_UNSPECIFIED = 0;
+  SUBMISSION_PATH_GRPC = 1;
+  SUBMISSION_PATH_BACKFILL = 2;
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "bn.backfill.timing/v1",
+  "curve": "SECP256K1",
+  "algo": "ECDSA",
+  "reduction": "flatter",
+  "reduction_params": {},
+  "units": "seconds",
+  "provenance": { "measured_on": "idle-fleet-down-min-of-reps", "reps": 1, "openblas_threads": 1 },
+  "per_job_overhead": [
+    { "snapshot_size": 2, "t_overhead_seconds": 0.001 },
+    { "snapshot_size": 3, "t_overhead_seconds": 0.002 }
+  ],
+  "cells": [
+    { "bias_type": "zero", "bias_position": "prefix", "bias_offset": null, "bias_size": 254,
+      "signature_count": 2, "normalized": false, "eliminate_alpha": true,
+      "centering": true, "reconcile_orientation": false, "t_full_seconds": 0.010 },
+    { "bias_type": "zero", "bias_position": "suffix", "bias_offset": null, "bias_size": 254,
+      "signature_count": 2, "normalized": false, "eliminate_alpha": true,
+      "centering": true, "reconcile_orientation": false, "t_full_seconds": 0.010 },
+    { "bias_type": "common", "bias_position": "prefix", "bias_offset": null, "bias_size": 254,
+      "signature_count": 3, "normalized": false, "eliminate_alpha": true,
+      "centering": false, "reconcile_orientation": false, "t_full_seconds": 0.020 },
+    { "bias_type": "common", "bias_position": "suffix", "bias_offset": null, "bias_size": 254,
+      "signature_count": 3, "normalized": false, "eliminate_alpha": true,
+      "centering": false, "reconcile_orientation": false, "t_full_seconds": 0.020 }
+  ]
+}

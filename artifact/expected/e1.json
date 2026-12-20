@@ -1,0 +1,77 @@
+{
+ "schema": 1,
+ "seed": "bn-ae-e1-v1",
+ "rows": [
+  {
+   "id": "ethereum_ecdsa", "label": "ECDSA Ethereum", "source": "eth-mainnet", "algo": "ALGO_ECDSA",
+   "curves": ["CURVE_SECP256K1"],
+   "keys": 40, "signatures": 150, "keys_ge2": 29,
+   "kinds": {"legacy_pre155": 10, "legacy_155": 20, "contract_create": 5, "eip2930": 20,
+             "eip1559": 50, "eip4844": 15, "eip7702": 10, "auth7702_applied": 8,
+             "auth7702_not_applied": 8, "auth7702_chain0": 4},
+   "reported_drops": {},
+   "inferred_drops": {}
+  },
+  {
+   "id": "bitcoin_ecdsa", "label": "ECDSA Bitcoin", "source": "bitcoin", "algo": "ALGO_ECDSA",
+   "curves": ["CURVE_SECP256K1"],
+   "keys": 109, "signatures": 326, "keys_ge2": 105,
+   "kinds": {"p2pk": 8, "p2pk_uncompressed": 4, "p2pkh": 60, "p2pkh_uncompressed": 4,
+             "p2sh_multisig": 40, "p2wpkh": 84, "p2wsh_multisig": 40, "p2sh_p2wpkh": 40,
+             "p2sh_p2wsh_multisig": 30, "bare_multisig": 10, "nonstandard": 6},
+   "reported_drops": {"no_candidate_verified": 1},
+   "inferred_drops": {}
+  },
+  {
+   "id": "bitcoin_schnorr", "label": "Schnorr Bitcoin", "source": "bitcoin", "algo": "ALGO_SCHNORR",
+   "curves": ["CURVE_SECP256K1"],
+   "keys": 75, "signatures": 260, "keys_ge2": 65,
+   "kinds": {"p2tr_key": 190, "p2tr_key_annex": 10, "p2tr_script": 50, "p2tr_script_annex": 10},
+   "reported_drops": {"no_candidate_verified": 1},
+   "inferred_drops": {}
+  },
+  {
+   "id": "dnssec_ecdsa", "label": "ECDSA DNSSEC", "source": "dnssec", "algo": "ALGO_ECDSA",
+   "curves": ["CURVE_SECP256R1", "CURVE_SECP384R1"],
+   "keys": 21, "signatures": 221, "keys_ge2": 11,
+   "kinds": {"SOA": 11, "NS": 11, "MX": 11, "TXT": 13, "CAA": 11, "DNSKEY": 10, "CDS": 11, "CDNSKEY": 11,
+             "NSEC3PARAM": 11, "A": 98, "AAAA": 11, "CNAME": 11, "DS": 1},
+   "reported_drops": {"deferred-nsec": 11, "deferred-nsec3": 11, "no-dnskey-at-signer": 4, "keytag-miss": 2,
+                      "verify-failed": 1, "unsupported-dnskey-algo": 1, "deduped": 4},
+   "inferred_drops": {}
+  },
+  {
+   "id": "dnssec_eddsa", "label": "EdDSA DNSSEC", "source": "dnssec", "algo": "ALGO_EDDSA",
+   "curves": ["CURVE_EDWARDS25519", "CURVE_EDWARDS448"],
+   "keys": 5, "signatures": 58, "keys_ge2": 3,
+   "kinds": {"SOA": 3, "NS": 3, "MX": 3, "TXT": 3, "CAA": 3, "DNSKEY": 2, "CDS": 3, "CDNSKEY": 3,
+             "NSEC3PARAM": 3, "A": 26, "AAAA": 3, "CNAME": 3},
+   "reported_drops": {"deferred-nsec": 3, "deferred-nsec3": 3, "verify-failed": 1,
+                      "unsupported-dnskey-algo": 1, "deduped": 2},
+   "inferred_drops": {}
+  },
+  {
+   "id": "cardano_eddsa", "label": "EdDSA Cardano", "source": "cardano", "algo": "ALGO_EDDSA",
+   "curves": ["CURVE_EDWARDS25519"],
+   "keys": 74, "signatures": 203, "keys_ge2": 46,
+   "kinds": {"byron_block": 1, "byron_dlgcert": 1, "byron_tx": 7, "opcert": 7, "kes_leaf": 7, "tx_vkey": 175,
+             "tx_bootstrap": 5},
+   "reported_drops": {},
+   "inferred_drops": {}
+  },
+  {
+   "id": "solana_eddsa", "label": "EdDSA Solana", "source": "solana", "algo": "ALGO_EDDSA",
+   "curves": ["CURVE_EDWARDS25519"],
+   "keys": 118, "signatures": 2382, "keys_ge2": 116,
+   "kinds": {"transfer": 2120, "transfer_v0": 60, "multisig": 90, "vote": 40, "precompile_tx_signer": 32,
+             "precompile_entry_1": 10, "precompile_entry_2": 20, "precompile_entry_xix": 10},
+   "reported_drops": {"precompile_invalid": 1, "precompile_verify_failed": 1},
+   "inferred_drops": {"capped": 400, "epoch-not-selected": 50}
+  }
+ ],
+ "not_covered": [
+  {"label": "ECDSA TLS", "why": "no TLS scan recording in this artifact"},
+  {"label": "ECDSA SSH", "why": "no extractor in this artifact; Table I SSH row: not reproduced (E4 checks the table generator on sample data only)"},
+  {"label": "Stepping Window", "why": "Table I col. 2 is attack-side re-attack windowing (bn schedule / bn experiment --window-mode), not a gathering step; E1 checks extraction only"}
+ ]
+}

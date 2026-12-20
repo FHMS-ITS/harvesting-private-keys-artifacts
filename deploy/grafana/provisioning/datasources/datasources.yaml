@@ -1,0 +1,39 @@
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus-controller:9090
+    isDefault: true
+    editable: false
+
+  - name: Postgres
+    uid: postgres-controller
+    type: postgres
+    access: proxy
+    url: postgres:5432
+    user: bn_grafana_ro
+    jsonData:
+      database: $BN_PG_DSN_DATABASE
+      sslmode: disable
+      postgresVersion: 1500
+    secureJsonData:
+      password: $BN_PG_DSN_PASSWORD
+    editable: false
+
+  - name: ClickHouse
+    uid: clickhouse-controller
+    type: grafana-clickhouse-datasource
+    access: proxy
+    jsonData:
+      host: clickhouse
+      port: 9000
+      protocol: native
+      secure: false
+      username: bn_grafana_ro
+      defaultDatabase: $BN_CH_DSN_DATABASE
+    secureJsonData:
+      password: $BN_CH_DSN_PASSWORD
+    editable: false

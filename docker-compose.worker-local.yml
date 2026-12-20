@@ -1,0 +1,8 @@
+services:
+  attack-worker:
+    environment:
+      BN_AMQP_URL: amqp://${RABBITMQ_USER:-biased_nonces}:${RABBITMQ_PASSWORD:-biased_nonces}@rabbitmq:5672/%2f?heartbeat=60
+
+  prometheus-host:
+    environment:
+      REMOTE_WRITE_URL: http://prometheus-controller:9090/api/v1/write

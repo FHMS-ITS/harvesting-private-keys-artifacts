@@ -1,0 +1,29 @@
+# syntax=docker/dockerfile:1.7
+
+FROM golang:1.26-bookworm AS builder
+WORKDIR /src
+
+COPY go.mod go.sum ./
+COPY schemas/gen/go/ ./schemas/gen/go/
+
+COPY extractors/dnssec/vendored/ ./extractors/dnssec/vendored/
+
+COPY extractors/openintel/ ./extractors/openintel/
+
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=cache,target=/go/pkg/mod \
+    go -C extractors/openintel mod download
+
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=cache,target=/go/pkg/mod \
+    CGO_ENABLED=0 GOOS=linux \
+    go -C extractors/openintel build -trimpath -ldflags="-s -w" \
+      -o /out/openintel ./cmd/openintel
+
+RUN mkdir -p /out/state
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=builder /out/openintel /usr/local/bin/openintel
+COPY --from=builder --chown=65532:65532 /out/state /state
+USER nonroot:nonroot
+ENTRYPOINT ["/usr/local/bin/openintel"]

@@ -1,0 +1,65 @@
+\begin{landscape}
+% Two-state marks shared with prior_work.tex (\markfull = present, \markempty = absent). That
+% fragment defines them with unguarded \newsavebox, so guard here: define only if neither table
+% has already, letting either be \input first (or this one stand alone).
+\ifdefined\markfull\else
+\newsavebox{\markfullbox}\newsavebox{\markemptybox}
+\sbox{\markfullbox}{\tikz[baseline=-0.5ex]{\fill (0,0) circle (0.42ex);}}
+\sbox{\markemptybox}{\tikz[baseline=-0.5ex]{\draw[line width=0.4pt] (0,0) circle (0.42ex);}}
+\DeclareRobustCommand{\markfull}{\usebox{\markfullbox}}
+\DeclareRobustCommand{\markempty}{\usebox{\markemptybox}}
+\fi
+\providecommand{\ch}[1]{\multicolumn{1}{c}{\rotatebox[origin=l]{90}{#1}}}
+\providecommand{\chr}[1]{\multicolumn{1}{r}{\rotatebox[origin=l]{90}{#1}}}
+\providecommand{\nocover}{---}
+\newcommand{\swmark}{\checkmark}
+\begin{table*}
+    % \caption{...} — write the caption; the facts this table encodes:
+    %  * Overview of the ECDSA, Schnorr, and EdDSA keys and signatures collected per source.
+    %  * Every key is evaluated (the trivial / degenerate checks apply to every key, single-
+    %    signature ones included); "\# Keys >= 2 sig" is the subset the HNP lattice attack is
+    %    eligible to run on, hence a smaller number than "\# Keys".
+    %  * Stepping Window (checkmark): the key was additionally re-attacked over stepped / tiled
+    %    / sliding windows of consecutive signatures, not only its oldest N, to catch time-
+    %    bounded faulty-RNG episodes.
+    %  * Compromised Keys columns: Reuse = intra-key nonce reuse; Cross-key = cross-key shared
+    %    nonce; Single Signature = single-signature break (k = d, k = message hash, k = a
+    %    public-key coordinate, or a small brute-forceable nonce); Zero / Common Prefix / Suffix /
+    %    Offset = the corresponding zero- or common-value nonce-bias class.
+    %  * Prefix and suffix biases are recovered by the standard HNP lattice; the interior offset
+    %    cases (ZO, CO) require the extended HNP (EHNP) construction.
+    %  * A dash (\nocover) in a bias column marks an attack not attempted for that dataset
+    %    (per the targeting policy); 0 means attempted but no key recovered.
+    %  * The Total row mixes two aggregations by design: "\# Keys / \# Signatures / \# Keys >= 2
+    %    sig" are per-(pubkey,source) sums (a key ingested from two sources counts in each),
+    %    whereas every Compromised-Keys total is a DISTINCT-PUBKEY count across all sources (a
+    %    key recovered under several sources, or via a cross-source shared nonce, counts once).
+    %    The recovered totals are therefore SMALLER than the visible column sum — that is the
+    %    deduplication, not an error.
+    \label{tab:signature_sources}
+    \scriptsize
+    \centering
+    \begin{threeparttable}
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{l c c c c c c c r r r r r r r r r r r r r}
+    \toprule
+     &  &  &  &  &  &  &  &  &  &  & \multicolumn{10}{c}{Compromised Keys} \\ \cmidrule(lr){12-21}
+    Dataset & \ch{Stepping Window} & \ch{\secp{256k1}} & \ch{\secp{256r1}} & \ch{\secp{384r1}} & \ch{\secp{521r1}} & \ch{Ed25519} & \ch{Ed448} & \# Keys & \# Signatures & \makecell[r]{\# Keys\\$\geq 2$ sig} & \chr{Reuse} & \chr{Cross-key} & \chr{Single Signature} & \chr{Small Private Key} & \chr{Zero Prefix} & \chr{Zero Suffix} & \chr{Common Prefix} & \chr{Common Suffix} & \chr{Zero Offset} & \chr{Common Offset} \\
+    \midrule
+    \multicolumn{21}{l}{\emph{ECDSA}} \\
+    seed &  & \markfull & \markfull & \markfull & \markfull & \markempty & \markempty & \seedtotalkeysecdsa & \seedtotalsigsecdsa & \seedtotaltwosigkeysecdsa & \seedecdsabrokenkeysreuse & \seedecdsabrokenkeysxkey & \seedecdsabrokenkeyssinglesig & \seedecdsabrokenkeyssmallprivatekey & \seedecdsabrokenkeyszeroprefix & \seedecdsabrokenkeyszerosuffix & \seedecdsabrokenkeyscommonprefix & \seedecdsabrokenkeyscommonsuffix & \seedecdsabrokenkeyszerooffset & \seedecdsabrokenkeyscommonoffset \\
+    bitcoin &  & \markfull & \markempty & \markempty & \markempty & \markempty & \markempty & \bitcointotalkeysecdsa & \bitcointotalsigsecdsa & \bitcointotaltwosigkeysecdsa & \bitcoinbrokenkeysreuse & \bitcoinbrokenkeysxkey & \bitcoinbrokenkeyssinglesig & \bitcoinbrokenkeyssmallprivatekey & \bitcoinbrokenkeyszeroprefix & \nocover & \nocover & \nocover & \nocover & \nocover \\
+    ethereum &  & \markfull & \markempty & \markempty & \markempty & \markempty & \markempty & \ethereumtotalkeysecdsa & \ethereumtotalsigsecdsa & \ethereumtotaltwosigkeysecdsa & \ethereumbrokenkeysreuse & \ethereumbrokenkeysxkey & \ethereumbrokenkeyssinglesig & \ethereumbrokenkeyssmallprivatekey & \ethereumbrokenkeyszeroprefix & \nocover & \nocover & \nocover & \nocover & \nocover \\
+    \midrule
+    \multicolumn{21}{l}{\emph{Schnorr}} \\
+    seed &  & \markfull & \markempty & \markempty & \markempty & \markempty & \markempty & \seedtotalkeysschnorr & \seedtotalsigsschnorr & \seedtotaltwosigkeysschnorr & \seedschnorrbrokenkeysreuse & \seedschnorrbrokenkeysxkey & \seedschnorrbrokenkeyssinglesig & \seedschnorrbrokenkeyssmallprivatekey & \seedschnorrbrokenkeyszeroprefix & \seedschnorrbrokenkeyszerosuffix & \seedschnorrbrokenkeyscommonprefix & \seedschnorrbrokenkeyscommonsuffix & \seedschnorrbrokenkeyszerooffset & \seedschnorrbrokenkeyscommonoffset \\
+    \midrule
+    \multicolumn{21}{l}{\emph{EdDSA}} \\
+    seed &  & \markempty & \markempty & \markempty & \markempty & \markfull & \markfull & \seedtotalkeyseddsa & \seedtotalsigseddsa & \seedtotaltwosigkeyseddsa & \seededdsabrokenkeysreuse & \seededdsabrokenkeysxkey & \seededdsabrokenkeyssinglesig & \seededdsabrokenkeyssmallprivatekey & \seededdsabrokenkeyszeroprefix & \seededdsabrokenkeyszerosuffix & \seededdsabrokenkeyscommonprefix & \seededdsabrokenkeyscommonsuffix & \seededdsabrokenkeyszerooffset & \seededdsabrokenkeyscommonoffset \\
+    \midrule
+    Total & ~ & ~ & ~ & ~ & ~ & ~ & ~ & \totalkeys & \totalsigs & \totaltwosigkeys & \intrakeyreuserecovered & \crosskeyreuserecovered & \singlesigrecovered & \smallprivatekeyrecovered & \zeroprefixrecovered & \zerosuffixrecovered & \commonprefixrecovered & \commonsuffixrecovered & \zerooffsetrecovered & \commonoffsetrecovered \\
+    \bottomrule
+    \end{tabular}
+    \end{threeparttable}
+\end{table*}
+\end{landscape}

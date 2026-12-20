@@ -1,0 +1,276 @@
+{
+    "curves": {
+        "SECP256K1": {
+            "reduction": "bkz",
+            "reduction_params": {
+                "block_size": 20
+            },
+            "algos": {
+                "ECDSA": {
+                    "end": {
+                        "zero_prefix": {
+                            "bias_loss": 1.0,
+                            "min_bias": 6
+                        },
+                        "zero_suffix": {
+                            "bias_loss": 0.9,
+                            "min_bias": 6
+                        },
+                        "common_prefix": {
+                            "bias_loss": 1.9,
+                            "min_bias": 6
+                        },
+                        "common_suffix": {
+                            "bias_loss": 2.0,
+                            "min_bias": 6
+                        },
+                        "zero_prefix_normalized": {
+                            "bias_loss": 2.3,
+                            "min_bias": 6
+                        },
+                        "zero_suffix_normalized": {
+                            "bias_loss": 2.2,
+                            "min_bias": 6
+                        }
+                    },
+                    "offset": {
+                        "step": 8,
+                        "zero": {
+                            "bias_loss": 3.9,
+                            "min_bias": 16
+                        },
+                        "common": {
+                            "bias_loss": 3.2,
+                            "min_bias": 16
+                        }
+                    }
+                },
+                "SCHNORR": {
+                    "end": {
+                        "zero_prefix": {
+                            "bias_loss": 1.0,
+                            "min_bias": 6
+                        },
+                        "zero_suffix": {
+                            "bias_loss": 0.8,
+                            "min_bias": 6
+                        },
+                        "common_prefix": {
+                            "bias_loss": 1.9,
+                            "min_bias": 6
+                        },
+                        "common_suffix": {
+                            "bias_loss": 2.0,
+                            "min_bias": 6
+                        },
+                        "zero_prefix_normalized": {
+                            "bias_loss": 2.4,
+                            "min_bias": 6
+                        },
+                        "zero_suffix_normalized": {
+                            "bias_loss": 2.2,
+                            "min_bias": 6
+                        }
+                    },
+                    "offset": {
+                        "step": 8,
+                        "zero": {
+                            "bias_loss": 3.9,
+                            "min_bias": 16
+                        },
+                        "common": {
+                            "bias_loss": 3.9,
+                            "min_bias": 16
+                        }
+                    }
+                }
+            }
+        },
+        "SECP256R1": {
+            "reduction": "bkz",
+            "reduction_params": {
+                "block_size": 20
+            },
+            "algos": {
+                "ECDSA": {
+                    "end": {
+                        "zero_prefix": {
+                            "bias_loss": 0.9,
+                            "min_bias": 6
+                        },
+                        "zero_suffix": {
+                            "bias_loss": 0.9,
+                            "min_bias": 6
+                        },
+                        "common_prefix": {
+                            "bias_loss": 2.1,
+                            "min_bias": 6
+                        },
+                        "common_suffix": {
+                            "bias_loss": 2.2,
+                            "min_bias": 6
+                        },
+                        "zero_prefix_normalized": {
+                            "bias_loss": 2.2,
+                            "min_bias": 6
+                        },
+                        "zero_suffix_normalized": {
+                            "bias_loss": 2.2,
+                            "min_bias": 6
+                        }
+                    },
+                    "offset": {
+                        "step": 8,
+                        "zero": {
+                            "bias_loss": 3.9,
+                            "min_bias": 16
+                        },
+                        "common": {
+                            "bias_loss": 3.9,
+                            "min_bias": 16
+                        }
+                    }
+                }
+            }
+        },
+        "SECP384R1": {
+            "reduction": "bkz",
+            "reduction_params": {
+                "block_size": 20
+            },
+            "algos": {
+                "ECDSA": {
+                    "end": {
+                        "zero_prefix": {
+                            "bias_loss": 1.1,
+                            "min_bias": 8
+                        },
+                        "zero_suffix": {
+                            "bias_loss": 1.1,
+                            "min_bias": 8
+                        },
+                        "common_prefix": {
+                            "bias_loss": 2.0,
+                            "min_bias": 8
+                        },
+                        "common_suffix": {
+                            "bias_loss": 2.0,
+                            "min_bias": 8
+                        },
+                        "zero_prefix_normalized": {
+                            "bias_loss": 2.4,
+                            "min_bias": 8
+                        },
+                        "zero_suffix_normalized": {
+                            "bias_loss": 2.2,
+                            "min_bias": 8
+                        }
+                    }
+                }
+            }
+        },
+        "SECP521R1": {
+            "reduction": "bkz",
+            "reduction_params": {
+                "block_size": 20
+            },
+            "algos": {
+                "ECDSA": {
+                    "end": {
+                        "zero_prefix": {
+                            "bias_loss": 1.0,
+                            "min_bias": 12
+                        },
+                        "zero_suffix": {
+                            "bias_loss": 1.0,
+                            "min_bias": 12
+                        },
+                        "common_prefix": {
+                            "bias_loss": 1.7,
+                            "min_bias": 13
+                        },
+                        "common_suffix": {
+                            "bias_loss": 1.7,
+                            "min_bias": 13
+                        },
+                        "zero_prefix_normalized": {
+                            "bias_loss": 2.2,
+                            "min_bias": 13
+                        },
+                        "zero_suffix_normalized": {
+                            "bias_loss": 2.0,
+                            "min_bias": 13
+                        }
+                    }
+                }
+            }
+        },
+        "EDWARDS25519": {
+            "reduction": "bkz",
+            "reduction_params": {
+                "block_size": 20
+            },
+            "algos": {
+                "EDDSA": {
+                    "end": {
+                        "zero_prefix": {
+                            "bias_loss": 2.2,
+                            "min_bias": 6
+                        },
+                        "zero_suffix": {
+                            "bias_loss": 2.3,
+                            "min_bias": 6
+                        },
+                        "common_prefix": {
+                            "bias_loss": 3.0,
+                            "min_bias": 7
+                        },
+                        "common_suffix": {
+                            "bias_loss": 1.7,
+                            "min_bias": 6
+                        }
+                    },
+                    "offset": {
+                        "step": 8,
+                        "zero": {
+                            "bias_loss": 4.5,
+                            "min_bias": 16
+                        },
+                        "common": {
+                            "bias_loss": 4.0,
+                            "min_bias": 16
+                        }
+                    }
+                }
+            }
+        },
+        "EDWARDS448": {
+            "reduction": "bkz",
+            "reduction_params": {
+                "block_size": 20
+            },
+            "algos": {
+                "EDDSA": {
+                    "end": {
+                        "zero_prefix": {
+                            "bias_loss": 1.3,
+                            "min_bias": 8
+                        },
+                        "zero_suffix": {
+                            "bias_loss": 1.3,
+                            "min_bias": 8
+                        },
+                        "common_prefix": {
+                            "bias_loss": 2.3,
+                            "min_bias": 8
+                        },
+                        "common_suffix": {
+                            "bias_loss": 2.3,
+                            "min_bias": 8
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

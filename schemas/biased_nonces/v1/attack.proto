@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package biased_nonces.v1;
+
+import "biased_nonces/v1/types.proto";
+
+option go_package = "bn/schemas/gen/go/biased_nonces/v1;biased_noncesv1";
+
+message AttackParam {
+  BiasType bias_type = 1;
+  int32 bias_position = 2;
+  int32 bias_size = 3;
+  int32 signature_count = 4;
+  bool normalized = 5;
+  string reduction = 6;
+  string reduction_params = 7;
+  bool eliminate_alpha = 8;
+  bool centering = 9;
+  bool reconcile_orientation = 10;
+  repeated uint32 window_offsets = 11;
+  repeated uint32 window_ingest_offsets = 12;
+}
+
+message AttackJob {
+  bytes job_id = 1;
+  bytes pubkey = 2;
+  Curve curve = 3;
+  Algo algo = 4;
+  repeated AttackParam params = 5;
+  reserved 6;
+  reserved "scheduled_at_ms";
+  string source = 7;
+  reserved 8;
+  reserved "s_normalization";
+  repeated EmbeddedSig signatures = 9;
+  reserved 10;
+  reserved "sweep";
+}
+
+message AttackJobBatch {
+  repeated AttackJob jobs = 1;
+}
+
+message EmbeddedSig {
+  bytes r = 1;
+  bytes s = 2;
+  bytes msg_hash = 3;
+}
+
+message AttemptResult {
+  BiasType bias_type = 1;
+  int32 bias_position = 2;
+  int32 bias_size = 3;
+  int32 signature_count = 4;
+  bool normalized = 5;
+  Outcome outcome = 6;
+  int64 wall_time_us = 7;
+  int64 completed_at_ms = 8;
+  oneof payload {
+    bytes recovered_private_key = 9;
+    string error_message = 10;
+  }
+  bool reconcile_orientation = 11;
+  int32 windows_tried = 12;
+  uint32 winning_offset = 13;
+}
+
+message SignatureRef {
+  bytes r = 1;
+  bytes msg_hash = 2;
+}
+
+message AttackJobResult {
+  bytes job_id = 1;
+  bytes pubkey = 2;
+  Curve curve = 3;
+  Algo algo = 4;
+  repeated AttemptResult attempts = 5;
+  string source = 6;
+  repeated SignatureRef recovery_signatures = 7;
+  reserved 8;
+  reserved "sweep";
+  repeated bool recovery_orientations = 9;
+  string winning_reduction = 10;
+  string winning_reduction_params = 11;
+}
+
+message AttackJobResultBatch {
+  repeated AttackJobResult results = 1;
+}

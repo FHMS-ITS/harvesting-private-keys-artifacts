@@ -1,0 +1,2047 @@
+{
+  "uid": "bn-pipeline-overview",
+  "title": "Operator overview",
+  "tags": [
+    "biased-nonces",
+    "overview"
+  ],
+  "schemaVersion": 39,
+  "version": 24,
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1017,
+      "type": "row",
+      "title": "Fleet health — is everything OK right now?",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Workers alive",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 0,
+        "y": 1
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "count(last_over_time(bn_job_inflight[1m]))"
+        }
+      ]
+    },
+    {
+      "id": 1001,
+      "type": "stat",
+      "title": "Workers / host",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 128
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "count by (host) (last_over_time(bn_job_inflight[1m]))"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 3,
+        "y": 1
+      }
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Queues stalled (no consumer)",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 6,
+        "y": 1
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(rabbitmq_queue_messages_ready > 0 and on(vhost, queue) rabbitmq_queue_consumers == 0) or vector(0)"
+        }
+      ]
+    },
+    {
+      "id": 1002,
+      "type": "stat",
+      "title": "Total errors",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "sum(bn_attempt_outcome_total{outcome=\"OUTCOME_ERROR\"})"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 9,
+        "y": 1
+      }
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "Fleet utilization",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 12,
+        "y": 1
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 95
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "100 * sum(last_over_time(bn_job_inflight[1m])) / count(last_over_time(bn_job_inflight[1m]))"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Reductions/s (lattice work)",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 15,
+        "y": 1
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(bn_reductions_total[1m]))"
+        }
+      ]
+    },
+    {
+      "id": 1003,
+      "type": "stat",
+      "title": "Broker connected",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "min(bn_amqp_connected)"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 18,
+        "y": 1
+      }
+    },
+    {
+      "id": 1004,
+      "type": "stat",
+      "title": "PG pool saturation",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.8
+              },
+              {
+                "color": "red",
+                "value": 0.95
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "max(bn_pg_pool_in_use / bn_pg_pool_max)"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 21,
+        "y": 1
+      }
+    },
+    {
+      "id": 1005,
+      "type": "stat",
+      "title": "AMQP reconnects/1m",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.001
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "sum(rate(bn_amqp_reconnects_total[1m]))"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 0,
+        "y": 5
+      }
+    },
+    {
+      "id": 1006,
+      "type": "stat",
+      "title": "PG pool waits/s",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.001
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "sum(rate(bn_pg_pool_wait_total[1m]))"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 3,
+        "y": 5
+      }
+    },
+    {
+      "id": 1007,
+      "type": "stat",
+      "title": "Batch size (≈32)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed"
+          },
+          "unit": "short",
+          "decimals": 1
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "sum(rate(bn_worker_batch_jobs_sum[1m])) / sum(rate(bn_worker_batch_jobs_count[1m]))"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 6,
+        "y": 5
+      }
+    },
+    {
+      "id": 1008,
+      "type": "stat",
+      "title": "Tail-drop/s",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.001
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "sum(rate(bn_worker_batch_tail_dropped_total[1m]))"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 9,
+        "y": 5
+      }
+    },
+    {
+      "id": 1009,
+      "type": "stat",
+      "title": "xmin horizon age",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed"
+          },
+          "unit": "short"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "max(bn_maintenance_xmin_horizon_age)"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 12,
+        "y": 5
+      }
+    },
+    {
+      "id": 1010,
+      "type": "stat",
+      "title": "Dead tuples",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed"
+          },
+          "unit": "short"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "sum(bn_maintenance_dead_tuples)"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 15,
+        "y": 5
+      }
+    },
+    {
+      "id": 1011,
+      "type": "stat",
+      "title": "Since last vacuum",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed"
+          },
+          "unit": "s"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "time() - max(bn_maintenance_last_vacuum_timestamp_seconds)"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 18,
+        "y": 5
+      }
+    },
+    {
+      "id": 1012,
+      "type": "stat",
+      "title": "PG tx p95",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed"
+          },
+          "unit": "s"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(bn_pg_tx_duration_seconds_bucket[1m])))"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 21,
+        "y": 5
+      }
+    },
+    {
+      "id": 1018,
+      "type": "row",
+      "title": "Recoveries — keys broken, by path",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Total keys recovered",
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 0,
+        "y": 10
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-controller"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT count(DISTINCT pubkey) AS total FROM bn.keys WHERE status > 1;"
+        }
+      ]
+    },
+    {
+      "id": 1013,
+      "type": "table",
+      "title": "Recovered by source × algo (break-class matrix)",
+      "description": "Distinct broken keys per (source, algo), split by break class. A key can carry several classes (vuln profile), so cause columns can sum above the distinct-key count. Classes: hnp=1 intra=2 k=d=3 xkey=4 small=5 k=h=6 k=qx=7 k=qy=8. algo=noKeyRow surfaces a break whose bn.keys row is missing (fail-loud) rather than dropping it.",
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 4,
+        "y": 10
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-controller"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "source"
+            },
+            "properties": [
+              {
+                "id": "custom.align",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "algo"
+            },
+            "properties": [
+              {
+                "id": "custom.align",
+                "value": "left"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "keys",
+            "desc": true
+          }
+        ],
+        "footer": {
+          "show": true,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": [
+            "hnp",
+            "intra",
+            "k=d",
+            "xkey",
+            "small",
+            "k=h",
+            "keys"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT kb.source AS source, CASE k.algo WHEN 1 THEN 'ECDSA' WHEN 2 THEN 'Schnorr' WHEN 3 THEN 'EdDSA' ELSE 'noKeyRow' END AS algo, count(*) FILTER (WHERE kb.class = 1) AS hnp, count(*) FILTER (WHERE kb.class = 2) AS intra, count(*) FILTER (WHERE kb.class = 3) AS \"k=d\", count(*) FILTER (WHERE kb.class = 4) AS xkey, count(*) FILTER (WHERE kb.class = 5) AS small, count(*) FILTER (WHERE kb.class = 6) AS \"k=h\", count(*) FILTER (WHERE kb.class = 7) AS \"k=qx\", count(*) FILTER (WHERE kb.class = 8) AS \"k=qy\", count(DISTINCT kb.pubkey) AS keys FROM bn.key_break_class kb LEFT JOIN LATERAL (SELECT k.algo FROM bn.keys k WHERE k.pubkey = kb.pubkey AND k.source = kb.source LIMIT 1) k ON true GROUP BY kb.source, k.algo ORDER BY kb.source, k.algo;"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "table",
+      "title": "Recovered keys (click a pubkey → full detail)",
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 12,
+        "y": 10
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-controller"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pubkey"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open key detail",
+                    "url": "/d/bn-key-detail?var-pubkey=${__data.fields.pubkey}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "recovered_at",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT encode(k.pubkey,'hex') AS pubkey, k.curve, CASE k.algo WHEN 1 THEN 'ECDSA' WHEN 2 THEN 'Schnorr' WHEN 3 THEN 'EdDSA' END AS algo, (SELECT string_agg(DISTINCT CASE kbc.class WHEN 1 THEN 'HNP' WHEN 2 THEN 'dup-nonce' WHEN 3 THEN 'k==d' WHEN 4 THEN 'shared-nonce' WHEN 5 THEN 'small-nonce' WHEN 6 THEN 'k==h' WHEN 7 THEN 'k==qx' WHEN 8 THEN 'k==qy' END, ', ') FROM bn.key_break_class kbc WHERE kbc.pubkey = k.pubkey) AS cause, max(succ.bias_class) AS bias_class, string_agg(DISTINCT k.source, ', ') AS sources, sum(k.signature_count) AS sigs, max(k.updated_at) AS recovered_at FROM bn.keys k LEFT JOIN (SELECT kbc.pubkey AS pubkey, string_agg(DISTINCT CASE (kbc.replay->'bias'->>'bias_type')::int WHEN 1 THEN 'zero' WHEN 2 THEN 'common' END || '_' || CASE WHEN (kbc.replay->'bias'->>'bias_position')::int = 1 THEN 'prefix' WHEN (kbc.replay->'bias'->>'bias_position')::int = 2 THEN 'suffix' ELSE 'offset' END || ' (' || (kbc.replay->'bias'->>'bias_size') || 'b)', ', ') AS bias_class FROM bn.key_break_class kbc WHERE kbc.class = 1 GROUP BY kbc.pubkey) succ ON succ.pubkey = k.pubkey WHERE k.status > 1 GROUP BY k.pubkey, k.curve, k.algo ORDER BY recovered_at DESC;"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "table",
+      "title": "HNP successes by source × bias class (cumulative)",
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 18,
+        "y": 10
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-controller"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        }
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "successes",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT kbc.source AS source, CASE (kbc.replay->'bias'->>'bias_type')::int WHEN 1 THEN 'zero' WHEN 2 THEN 'common' END || '_' || CASE WHEN (kbc.replay->'bias'->>'bias_position')::int = 1 THEN 'prefix' WHEN (kbc.replay->'bias'->>'bias_position')::int = 2 THEN 'suffix' ELSE 'offset' END AS bias_class, (kbc.replay->'bias'->>'bias_size')::int AS bias_bits, count(*) AS successes FROM bn.key_break_class kbc WHERE kbc.class = 1 GROUP BY 1, 2, 3 ORDER BY 4 DESC;"
+        }
+      ]
+    },
+    {
+      "id": 1019,
+      "type": "row",
+      "title": "Throughput & queues",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      }
+    },
+    {
+      "id": 30,
+      "type": "timeseries",
+      "title": "Throughput: ingest vs attack work",
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 0,
+        "y": 18
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(bn_signature_ingested_total[1m]))",
+          "legendFormat": "signatures ingested/s"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(bn_reductions_total[1m]))",
+          "legendFormat": "reductions/s"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "type": "timeseries",
+      "title": "Queue depth (ready + unacked)",
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 6,
+        "y": 18
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (queue) (rabbitmq_queue_messages_ready)",
+          "legendFormat": "{{queue}} ready"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (queue) (rabbitmq_queue_messages_unacked)",
+          "legendFormat": "{{queue}} unacked"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "type": "timeseries",
+      "title": "Consumers per queue",
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 12,
+        "y": 18
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 0
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (queue) (rabbitmq_queue_consumers)",
+          "legendFormat": "{{queue}}"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "type": "timeseries",
+      "title": "Ingest rate by source",
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 18,
+        "y": 18
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [10, 10]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (source) (rate(bn_signature_ingested_total[1m]))",
+          "legendFormat": "{{source}}"
+        },
+        {
+          "refId": "Z",
+          "expr": "sum by (source) (rate(bn_bundle_ingested_total[1m]))",
+          "legendFormat": "{{source}} bundles/s"
+        },
+        {
+          "refId": "C",
+          "expr": "sum(pot_controller_rate)",
+          "legendFormat": "pot cap (bundles/s)"
+        }
+      ]
+    },
+    {
+      "id": 1020,
+      "type": "row",
+      "title": "Attack internals",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      }
+    },
+    {
+      "id": 1014,
+      "type": "timeseries",
+      "title": "Attempt p95/p99 by curve × bias",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, curve_bias_class:bn_attempt_duration_seconds_bucket:rate5m)",
+          "legendFormat": "p95 {{curve}}/{{bias_class}}"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.99, curve_bias_class:bn_attempt_duration_seconds_bucket:rate5m)",
+          "legendFormat": "p99 {{curve}}/{{bias_class}}"
+        }
+      ],
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 25
+      }
+    },
+    {
+      "id": 1025,
+      "type": "timeseries",
+      "title": "Sigs/s by extractor",
+      "description": "Signatures extracted per second by each opt-in signature extractor, from the extractor-native counters (rate over 1m). cardano = sum(rate(cardano_extractor_sigs_extracted_total)); bitcoin = sum(rate(bitcoin_extractor_signatures_submitted_total)); the eth binary reports per chain, so ethereum + gnosis appear as separate lines (sum by (chain) of ethereum_extractor_extracted_total). Each series reads 0/absent when its extractor's compose profile is not running.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(cardano_extractor_sigs_extracted_total[1m]))",
+          "legendFormat": "cardano"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (chain) (rate(ethereum_extractor_extracted_total[1m]))",
+          "legendFormat": "{{chain}}"
+        },
+        {
+          "refId": "C",
+          "expr": "sum(rate(bitcoin_extractor_signatures_submitted_total[1m]))",
+          "legendFormat": "bitcoin"
+        }
+      ],
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 12,
+        "y": 25
+      }
+    },
+    {
+      "id": 1016,
+      "type": "timeseries",
+      "title": "Threshold-cross by bias_class",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (bias_class) (rate(bn_threshold_cross_total[1m]))",
+          "legendFormat": "{{bias_class}}"
+        }
+      ],
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 18,
+        "y": 25
+      }
+    },
+    {
+      "id": 1021,
+      "type": "row",
+      "title": "Host health — OOM / disk / CPU",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 31
+      }
+    },
+    {
+      "id": 40,
+      "type": "timeseries",
+      "title": "Memory available % by host",
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 0,
+        "y": 32
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes",
+          "legendFormat": "{{host}}"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "type": "timeseries",
+      "title": "Disk available % by host (worst mount)",
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 8,
+        "y": 32
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "min by (host) (100 * node_filesystem_avail_bytes{fstype!~\"tmpfs|overlay|squashfs|ramfs|fuse.*\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|overlay|squashfs|ramfs|fuse.*\"})",
+          "legendFormat": "{{host}}"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "type": "timeseries",
+      "title": "CPU load per core by host",
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 16,
+        "y": 32
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 2,
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_load1 / on(host) group_left() count by (host) (node_cpu_seconds_total{mode=\"idle\"})",
+          "legendFormat": "{{host}}"
+        }
+      ]
+    },
+    {
+      "id": 1022,
+      "type": "row",
+      "title": "Storage & queue-table depth",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 38
+      }
+    },
+    {
+      "id": 1023,
+      "type": "table",
+      "title": "Table sizes (all bn tables, partitions rolled up)",
+      "description": "Total on-disk size per bn table (pg_total_relation_size — catalog stat, never count(*)), with partition leaves summed under their root. Refreshed every 30s by the bn maintenance catalog-stats collector.",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 39
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (table) (bn_pg_table_bytes)",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "table": "Table",
+              "Value": "Size"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": "",
+            "sort": [
+              {
+                "field": "Size",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true
+      }
+    },
+    {
+      "id": 1024,
+      "type": "timeseries",
+      "title": "Queue-table depth (pending_schedule / pending_reuse)",
+      "description": "Approximate depth of the Postgres queue tables over time (pg_class.reltuples — no count(*)), the PG analogue of the RabbitMQ queue-depth graph. Refreshed every 30s by the bn maintenance catalog-stats collector.",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 39
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (table) (bn_pg_table_rows{table=~\"bn.pending_.*\"})",
+          "legendFormat": "{{table}}"
+        }
+      ]
+    },
+    {
+      "id": 1026,
+      "type": "row",
+      "title": "Extractor chain sync",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 48
+      }
+    },
+    {
+      "id": 1027,
+      "type": "table",
+      "title": "Chain sync — processed vs tip",
+      "description": "Per streaming extractor: last published block height vs the current chain tip, and how far behind. From the shared extractor_processed_height / extractor_chain_tip_height gauges (chain label), set once per poll cycle. Each target is wrapped in last_over_time(...[30d]) — the controller Prometheus retention, the longest lookback that can still hold a sample — so a Prometheus staleness marker (target restart / scrape gap) does not blank the row: an extractor never unpublishes a block, so the last value stays authoritative until the next poll, and a row goes absent only once its last sample ages out of retention (the extractor published nothing for the full 30d). behind = tip - processed (0 = caught up), colored green→red. NOTE: cardano's values are absolute SLOTS, not block heights (it has no block-height notion), so its numbers and 'behind' are in slots — bitcoin/ethereum are in blocks.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 49
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "chain"
+            },
+            "properties": [
+              {
+                "id": "custom.align",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "behind"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 6
+                    },
+                    {
+                      "color": "red",
+                      "value": 50
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "behind",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (chain) (last_over_time(extractor_processed_height[30d]))",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "expr": "max by (chain) (last_over_time(extractor_chain_tip_height[30d]))",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "C",
+          "expr": "max by (chain) (last_over_time(extractor_chain_tip_height[30d])) - max by (chain) (last_over_time(extractor_processed_height[30d]))",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "chain": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3
+            },
+            "renameByName": {
+              "chain": "chain",
+              "Value #A": "processed",
+              "Value #B": "tip",
+              "Value #C": "behind"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 1028,
+      "type": "row",
+      "title": "Fleet tunnel (WireGuard wg0)",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 57 }
+    },
+    {
+      "id": 1029,
+      "type": "timeseries",
+      "title": "wg0 tunnel throughput (TX/RX)",
+      "description": "Controller WireGuard fleet-feed tunnel throughput (device wg0, from node-exporter-host at 5s scrape). Two lines per direction: a raw irate (spikey, ~5s) to catch bursts and a 60s moving average (smoothed, thicker) for the trend. TX = controller->fleet feed (attack.scheduled); RX = fleet->controller results/acks.",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 58 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "interval": "5s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "lineWidth": 1
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "TX (60s avg)" },
+            "properties": [
+              { "id": "custom.lineWidth", "value": 3 },
+              { "id": "custom.lineInterpolation", "value": "smooth" }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "RX (60s avg)" },
+            "properties": [
+              { "id": "custom.lineWidth", "value": 3 },
+              { "id": "custom.lineInterpolation", "value": "smooth" }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "legend": { "displayMode": "list", "placement": "bottom", "calcs": ["mean", "max"] }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "irate(node_network_transmit_bytes_total{job=\"node-exporter-host\",device=\"wg0\"}[$__rate_interval])",
+          "legendFormat": "TX"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(node_network_transmit_bytes_total{job=\"node-exporter-host\",device=\"wg0\"}[1m])",
+          "legendFormat": "TX (60s avg)"
+        },
+        {
+          "refId": "C",
+          "expr": "irate(node_network_receive_bytes_total{job=\"node-exporter-host\",device=\"wg0\"}[$__rate_interval])",
+          "legendFormat": "RX"
+        },
+        {
+          "refId": "D",
+          "expr": "rate(node_network_receive_bytes_total{job=\"node-exporter-host\",device=\"wg0\"}[1m])",
+          "legendFormat": "RX (60s avg)"
+        }
+      ]
+    },
+    {
+      "id": 1030,
+      "type": "row",
+      "title": "Findings log (break events over time)",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 66
+      }
+    },
+    {
+      "id": 1031,
+      "type": "table",
+      "title": "Break events (by type, newest first)",
+      "description": "When keys broke, by type, from the Prometheus break counters -- HONEST timestamps (the scrape at which each counter ticked up, ~15s resolution), unlike bn.keys.updated_at which drifts forward on every later signature. One row per 1-minute bucket in which >=1 key of a given type broke; 'keys broken' is the count in that bucket (round() of increase(), so a lone break reads 1). Newest first. Covers every break type: HNP / reuse (dup-nonce) / reuse (shared-nonce) from bn_keys_status_transition_total{to}, and k==d / small nonce / k==h / k==qx / k==qy from the dedicated ingest counters. AGGREGATE ONLY -- these counters carry no pubkey or source (high-cardinality labels are dropped before the worker), so this answers WHEN / WHAT TYPE / HOW MANY, but not which key or which source; use the 'Recovered keys' table for per-key detail. Spans the 30d Prometheus retention; set the dashboard range to the window you want.",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 67
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "interval": "1m",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        }
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Time",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "range": true,
+          "instant": false,
+          "expr": "label_replace(round(sum(increase(bn_keys_status_transition_total{to=\"broken_hnp\"}[$__interval]))), \"type\", \"HNP\", \"\", \"\") or label_replace(round(sum(increase(bn_keys_status_transition_total{to=\"broken_dupnonce\"}[$__interval]))), \"type\", \"reuse (dup-nonce)\", \"\", \"\") or label_replace(round(sum(increase(bn_keys_status_transition_total{to=\"broken_sharednonce\"}[$__interval]))), \"type\", \"reuse (shared-nonce)\", \"\", \"\") or label_replace(round(sum(increase(bn_k_equals_d_recovered_total[$__interval]))), \"type\", \"k==d\", \"\", \"\") or label_replace(round(sum(increase(bn_small_nonce_recovered_total[$__interval]))), \"type\", \"small nonce\", \"\", \"\") or label_replace(round(sum(increase(bn_nonce_is_hash_recovered_total[$__interval]))), \"type\", \"k==h\", \"\", \"\") or label_replace(round(sum(increase(bn_k_equals_qx_recovered_total[$__interval]))), \"type\", \"k==qx\", \"\", \"\") or label_replace(round(sum(increase(bn_k_equals_qy_recovered_total[$__interval]))), \"type\", \"k==qy\", \"\", \"\")"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {}
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "any",
+            "filters": [
+              {
+                "fieldName": "Value",
+                "config": {
+                  "id": "greaterOrEqual",
+                  "options": {
+                    "value": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Time": 0,
+              "type": 1,
+              "Value": 2
+            },
+            "renameByName": {
+              "Value": "keys broken"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": "",
+            "sort": [
+              {
+                "field": "Time",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 1032,
+      "type": "table",
+      "title": "HNP recoveries — full attempt record (newest first)",
+      "description": "Every HNP/lattice recovery (ClickHouse attempts_ledger, outcome=SUCCESS), newest first, with the complete winning-attempt record: exact break time (completed_at, from completed_at_ms), pubkey, source, curve, algo, bias (type/position) + bias_bits, window size (signature_count), normalized flag, lattice reductions, total wall-time, and job_id. This is the AUTHORITATIVE, complete HNP findings view -- unlike the Prometheus break-events table above it never drops an event (that one undercounts around worker restarts). It carries pubkey + source (which the Prometheus counters can't), but is HNP-only: the trivial inline breaks (k==d / small-nonce / k==h / k==qx / k==qy / reuse) never create a ledger attempt, so they do NOT appear here. Correct AggregatingMergeTree read: GROUP BY the 7-column natural key, HAVING min(outcome)=1; bounded to pubkeys that succeeded in the dashboard window (outcome=1 pre-filter -> PK-indexed re-scan), so no full-ledger scan. Respects the dashboard time range; click a pubkey to open Key detail.",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 77
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse-controller"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "wall_s"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pubkey"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open key detail",
+                    "url": "/d/bn-key-detail?var-pubkey=${__data.fields.pubkey}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "completed_at",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse-controller"
+          },
+          "pluginVersion": "4.5.1",
+          "editorType": "sql",
+          "queryType": "table",
+          "format": 1,
+          "rawSql": "SELECT fromUnixTimestamp64Milli(c_ms) AS completed_at, hex(pubkey) AS pubkey, source, CASE curve WHEN 1 THEN 'secp256k1' WHEN 2 THEN 'secp256r1' WHEN 3 THEN 'secp384r1' WHEN 4 THEN 'secp521r1' WHEN 5 THEN 'brainpoolP256r1' WHEN 6 THEN 'brainpoolP384r1' WHEN 7 THEN 'brainpoolP512r1' WHEN 8 THEN 'edwards25519' WHEN 9 THEN 'edwards448' ELSE toString(curve) END AS curve, CASE algo WHEN 1 THEN 'ECDSA' WHEN 2 THEN 'Schnorr' WHEN 3 THEN 'EdDSA' ELSE toString(algo) END AS algo, concat(CASE bias_type WHEN 1 THEN 'zero' WHEN 2 THEN 'common' ELSE toString(bias_type) END, '/', CASE bias_position WHEN 1 THEN 'prefix' WHEN 2 THEN 'suffix' ELSE 'offset' END) AS bias, bias_bits, window_sigs, normalized, reductions, round(wall_us/1e6, 2) AS wall_s, job_id FROM (SELECT pubkey, source, bias_type, bias_position, bias_size AS bias_bits, signature_count AS window_sigs, normalized, max(completed_at_ms) AS c_ms, any(curve) AS curve, any(algo) AS algo, sum(reductions) AS reductions, sum(wall_time_us) AS wall_us, toString(anyLast(job_id)) AS job_id FROM bn.attempts_ledger WHERE pubkey IN (SELECT DISTINCT pubkey FROM bn.attempts_ledger WHERE outcome=1 AND completed_at_ms BETWEEN toUnixTimestamp($__fromTime)*1000 AND toUnixTimestamp($__toTime)*1000) GROUP BY pubkey, source, bias_type, bias_position, bias_size, signature_count, normalized HAVING min(outcome)=1 AND max(completed_at_ms) BETWEEN toUnixTimestamp($__fromTime)*1000 AND toUnixTimestamp($__toTime)*1000) ORDER BY c_ms DESC"
+        }
+      ]
+    }
+  ]
+}

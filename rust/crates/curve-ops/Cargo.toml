@@ -1,0 +1,28 @@
+[package]
+name = "curve-ops"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+num-bigint = "0.4"
+num-integer = "0.1"
+sha2 = "0.10"
+sha3 = "0.10"
+curve25519-dalek = "4"
+ed448-goldilocks-plus = "0.16"
+k256 = { version = "0.13", features = ["arithmetic", "precomputed-tables"] }
+p256 = { version = "0.13", features = ["arithmetic"] }
+p384 = { version = "0.13", features = ["arithmetic"] }
+p521 = { version = "0.13", features = ["arithmetic"] }
+
+[dev-dependencies]
+tools = { path = "../tools" }
+hnp = { path = "../hnp" }
+ed25519-dalek = "2"
+num-bigint = "0.4"
+num-prime = "0.4"
+openssl = "0.10"
+rand = "0.8"
+rand_chacha = "0.3"
+serde_json = "1"

@@ -1,0 +1,41 @@
+\newcommand{\swdone}{\checkmark}
+\newcommand{\swincomplete}{\textasciitilde}
+
+\begin{table*}
+    \caption{Per-source overview of signature sources and compromised keys, split by nonce-generation failure class (Columns~$12$--$20$). Column~$2$ indicates whether stepping-window signature selection was applied, with \swincomplete~indicating restricted coverage. Columns~$3$--$8$ indicate the curves for which signatures were analyzed.}
+    \label{tab:signature_sources}
+    \footnotesize
+    \centering
+    \begin{threeparttable}
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{l c c c c c c c r r r r r r r r r r r r}
+    \toprule
+     &  &  &  &  &  &  &  &  &  &  & \multicolumn{9}{c}{Compromised Keys} \\ \cmidrule(lr){12-20}
+    Dataset & \ch{Stepping Window} & \ch{\secp{256k1}} & \ch{\secp{256r1}} & \ch{\secp{384r1}} & \ch{\secp{521r1}} & \ch{Ed25519} & \ch{Ed448} & \# Keys & \# Signatures & \makecell[r]{\# Keys\\$\geq 2$ sig} & \chr{Reuse} & \chr{Cross-key} & \chr{Single Signature} & \chr{Zero Prefix} & \chr{Zero Suffix} & \chr{Common Prefix} & \chr{Common Suffix} & \chr{Zero Offset} & \chr{Common Offset} \\
+    \midrule
+    \multicolumn{20}{l}{\emph{ECDSA}} \\
+    Ethereum & \swincomplete & \markfull & \markempty & \markempty & \markempty & \markempty & \markempty & \ethmainnettotalkeysecdsa & \ethmainnettotalsigsecdsa & \ethmainnettotaltwosigkeysecdsa & \ethmainnetbrokenkeysreuse & \ethmainnetbrokenkeysxkey & \ethmainnetbrokenkeyssinglesig & \ethmainnetbrokenkeyszeroprefix & \ethmainnetbrokenkeyszerosuffix & \ethmainnetbrokenkeyscommonprefix & \ethmainnetbrokenkeyscommonsuffix & \ethmainnetbrokenkeyszerooffset & \ethmainnetbrokenkeyscommonoffset \\
+    Bitcoin & \swincomplete & \markfull & \markempty & \markempty & \markempty & \markempty & \markempty & \bitcointotalkeysecdsa & \bitcointotalsigsecdsa & \bitcointotaltwosigkeysecdsa & \bitcoinecdsabrokenkeysreuse & \bitcoinecdsabrokenkeysxkey & \bitcoinecdsabrokenkeyssinglesig & \bitcoinecdsabrokenkeyszeroprefix & \bitcoinecdsabrokenkeyszerosuffix & \bitcoinecdsabrokenkeyscommonprefix & \bitcoinecdsabrokenkeyscommonsuffix & \bitcoinecdsabrokenkeyszerooffset & \bitcoinecdsabrokenkeyscommonoffset \\
+    DNSSEC &  & \markempty & \markfull & \markfull & \markempty & \markempty & \markempty & \dnssectotalkeysecdsa & \dnssectotalsigsecdsa & \dnssectotaltwosigkeysecdsa & \dnssececdsabrokenkeysreuse & \dnssececdsabrokenkeysxkey & \dnssececdsabrokenkeyssinglesig & \dnssececdsabrokenkeyszeroprefix & \dnssececdsabrokenkeyszerosuffix & \dnssececdsabrokenkeyscommonprefix & \dnssececdsabrokenkeyscommonsuffix & \nocover & \nocover \\
+    TLS &  & \markempty & \markfull & \markfull & \markempty & \markempty & \markempty & \tlstotalkeysecdsa & \tlstotalsigsecdsa & \tlstotaltwosigkeysecdsa & \tlsbrokenkeysreuse & \tlsbrokenkeysxkey & \tlsbrokenkeyssinglesig & \tlsbrokenkeyszeroprefix & \tlsbrokenkeyszerosuffix & \tlsbrokenkeyscommonprefix & \tlsbrokenkeyscommonsuffix & \nocover & \nocover \\
+    SSH &  & \markempty & \markfull & \markfull & \markfull & \markempty & \markempty & \sshtotalkeysecdsa & \sshtotalsigsecdsa & \sshtotaltwosigkeysecdsa & \sshbrokenkeysreuse & \sshbrokenkeysxkey & \sshbrokenkeyssinglesig & \sshbrokenkeyszeroprefix & \sshbrokenkeyszerosuffix & \sshbrokenkeyscommonprefix & \sshbrokenkeyscommonsuffix & \nocover & \nocover \\
+    \midrule
+    \multicolumn{20}{l}{\emph{Schnorr}} \\
+    Bitcoin & \swdone & \markfull & \markempty & \markempty & \markempty & \markempty & \markempty & \bitcointotalkeysschnorr & \bitcointotalsigsschnorr & \bitcointotaltwosigkeysschnorr & \bitcoinschnorrbrokenkeysreuse & \bitcoinschnorrbrokenkeysxkey & \bitcoinschnorrbrokenkeyssinglesig & \bitcoinschnorrbrokenkeyszeroprefix & \bitcoinschnorrbrokenkeyszerosuffix & \bitcoinschnorrbrokenkeyscommonprefix & \bitcoinschnorrbrokenkeyscommonsuffix & \bitcoinschnorrbrokenkeyszerooffset & \bitcoinschnorrbrokenkeyscommonoffset \\
+    \midrule
+    \multicolumn{20}{l}{\emph{EdDSA}} \\
+    Solana &  & \markempty & \markempty & \markempty & \markempty & \markfull & \markempty & \solanatotalkeyseddsa & \solanatotalsigseddsa & \solanatotaltwosigkeyseddsa & \solanabrokenkeysreuse & \solanabrokenkeysxkey & \solanabrokenkeyssinglesig & \solanabrokenkeyszeroprefix & \solanabrokenkeyszerosuffix & \solanabrokenkeyscommonprefix & \solanabrokenkeyscommonsuffix & \nocover & \nocover \\
+    Cardano & \swdone & \markempty & \markempty & \markempty & \markempty & \markfull & \markempty & \cardanototalkeyseddsa & \cardanototalsigseddsa & \cardanototaltwosigkeyseddsa & \cardanobrokenkeysreuse & \cardanobrokenkeysxkey & \cardanobrokenkeyssinglesig & \cardanobrokenkeyszeroprefix & \cardanobrokenkeyszerosuffix & \cardanobrokenkeyscommonprefix & \cardanobrokenkeyscommonsuffix & \cardanobrokenkeyszerooffset & \cardanobrokenkeyscommonoffset \\
+    DNSSEC &  & \markempty & \markempty & \markempty & \markempty & \markfull & \markfull & \dnssectotalkeyseddsa & \dnssectotalsigseddsa & \dnssectotaltwosigkeyseddsa & \dnsseceddsabrokenkeysreuse & \dnsseceddsabrokenkeysxkey & \dnsseceddsabrokenkeyssinglesig & \dnsseceddsabrokenkeyszeroprefix & \dnsseceddsabrokenkeyszerosuffix & \dnsseceddsabrokenkeyscommonprefix & \dnsseceddsabrokenkeyscommonsuffix & \nocover & \nocover \\
+    \midrule
+    Total & ~ & ~ & ~ & ~ & ~ & ~ & ~ & \totalkeys & \totalsigs & \totaltwosigkeys & \intrakeyreuserecovered & \crosskeyreuserecovered & \singlesigrecovered & \zeroprefixrecovered & \zerosuffixrecovered & \commonprefixrecovered & \commonsuffixrecovered & \zerooffsetrecovered & \commonoffsetrecovered \\
+    \bottomrule
+    \end{tabular}
+    \begin{tablenotes}[flushleft]
+    \item[] \nocover{}~= attack not applied.
+    \item[] \# Keys, \# Signatures, and \# Keys $\geq 2$ sig are per-(key,source) sums.
+      Compromised-keys totals are distinct-key counts across sources and are therefore
+      smaller than the sum of the column above.
+    \end{tablenotes}
+    \end{threeparttable}
+\end{table*}

@@ -1,0 +1,61 @@
+[package]
+name = "solana-extractor"
+version = "0.1.0"
+edition = "2021"
+publish = false
+build = "build.rs"
+
+[[bin]]
+name = "solana-extractor"
+path = "src/main.rs"
+
+[[bin]]
+name = "solana-ae-replay"
+path = "src/bin/solana-ae-replay.rs"
+
+[lib]
+name = "solana_extractor"
+path = "src/lib.rs"
+
+[build-dependencies]
+tonic-build = { version = "0.12", default-features = false, features = ["prost", "transport"] }
+
+[dependencies]
+biased-nonces-schemas = { path = "../../schemas/gen/rust" }
+prost = "0.13"
+
+extractor-ratelimit = { path = "../rate-limit", features = ["shared"] }
+
+extractor-common = { path = "../common", features = ["metrics", "pot-sink", "eddsa", "keycount", "bundle", "heartbeat", "watermark", "progress", "submit-sink"] }
+
+clap = { version = "4", features = ["derive", "env"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+
+anyhow = "1"
+thiserror = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+prometheus = "0.13"
+
+hex = "0.4"
+
+solana-message = { version = "2", features = ["bincode"] }
+solana-signature = { version = "2", features = ["serde"] }
+bincode = "1.3"
+solana-short-vec = "3"
+solana-sdk-ids = "2"
+
+tonic = { version = "0.12", default-features = false, features = ["prost", "transport", "codegen"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+curve25519-dalek = "4"
+sha2 = "0.10"
+solana-pubkey = "2"
+solana-hash = "2"
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+rand = "0.8"
